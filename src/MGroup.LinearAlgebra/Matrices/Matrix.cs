@@ -769,9 +769,13 @@ namespace MGroup.LinearAlgebra.Matrices
 			if (isOverwritten) throw new MatrixDataOverwrittenException();
 			double[] submatrix = new double[colIndices.Length * rowIndices.Length];
 			int idxCounter = -1;
-			foreach (var j in colIndices)
+			foreach (int j in colIndices)
 			{
-				foreach (var i in rowIndices) submatrix[++idxCounter] = values[j * NumRows + i];
+				int colOffset = j * NumRows;
+				foreach (int i in rowIndices)
+				{
+					submatrix[++idxCounter] = values[colOffset + i];
+				}
 			}
 			return new Matrix(submatrix, rowIndices.Length, colIndices.Length);
 		}
