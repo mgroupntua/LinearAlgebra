@@ -18,7 +18,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary
 		private readonly IStationaryIteration stationaryIteration;
 		private readonly IMaxIterationsProvider maxIterationsProvider;
 
-		public StationaryIterativeMethod(IStationaryIteration stationaryIteration, double convergenceTolerance, 
+		public StationaryIterativeMethod(IStationaryIteration stationaryIteration, double convergenceTolerance,
 			ISolutionConvergenceCriterion convergenceCriterion, IMaxIterationsProvider maxIterationsProvider)
 		{
 			this.stationaryIteration = stationaryIteration;

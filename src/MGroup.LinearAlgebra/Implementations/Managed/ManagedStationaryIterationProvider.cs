@@ -133,6 +133,34 @@ namespace MGroup.LinearAlgebra.Implementations.Managed
 			}
 		}
 
+		public void CsrJacobiWeighted(int matrixOrder, double[] csrValues, int[] csrRowOffsets, int[] csrColIndices,
+			int[] diagOffsets, double[] rhs, double[] solution, double omega, double[] work)
+		{
+			double oneMinusOmega = 1.0 - omega;
+			Array.Copy(solution, work, matrixOrder);
+			for (int i = 0; i < matrixOrder; ++i)
+			{
+				double sum = rhs[i];
+				int rowStart = csrRowOffsets[i]; // inclusive
+				int rowEnd = csrRowOffsets[i + 1]; // exclusive
+				int diagOffset = diagOffsets[i];
+
+				for (int k = rowStart; k < diagOffset; ++k)
+				{
+					sum -= csrValues[k] * work[csrColIndices[k]];
+				}
+
+				double diagEntry = csrValues[diagOffset];
+
+				for (int k = diagOffset + 1; k < rowEnd; ++k)
+				{
+					sum -= csrValues[k] * work[csrColIndices[k]];
+				}
+
+				solution[i] = oneMinusOmega * work[i] + omega * sum / diagEntry;
+			}
+		}
+
 		public void CsrSorBack(int matrixOrder, double[] csrValues, int[] csrRowOffsets, int[] csrColIndices,
 			int[] diagOffsets, double[] rhs, double[] solution, double omega)
 		{

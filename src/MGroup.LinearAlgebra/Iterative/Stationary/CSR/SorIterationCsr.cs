@@ -1,5 +1,7 @@
 namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 {
+	using System.Diagnostics;
+
 	using MGroup.LinearAlgebra.Vectors;
 
 	/// <summary>
@@ -20,8 +22,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 		/// Initializes a new <see cref="SorIterationCsr"/> with the specified settings.
 		/// </summary>
 		/// <param name="relaxationFactor">
-		/// The scalar factor ω that enforces over-relaxation: x(t+1) = (1-ω)*x(t) + ω*x_GS(t), where x_GS(t) would be the 
-		/// Gauss-Seidel update at iteration t.
+		/// The scalar factor ω that enforces over-relaxation: x(t+1) = (1-ω)*x(t) + ω*x_GS(t), where x_GS(t) would be the Gauss-Seidel update at iteration t.
 		/// </param>
 		/// <param name="forwardDirection">
 		/// True for forward SOR: (D+ωL) * x(t+1) = ω*(b -U*x(t)) +(1-ω)D*x(t).
@@ -35,11 +36,12 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 
 		public override string Name => forwardDirection ? "Forward SOR" : "Back SOR";
 
-		public override IStationaryIteration CopyWithInitialSettings() 
+		public override IStationaryIteration CopyWithInitialSettings()
 			=> new SorIterationCsr(relaxationFactor, forwardDirection);
 
 		public override void Execute(Vector rhs, Vector solution)
 		{
+			Debug.Assert((matrix is not null) && (diagonalOffsets is not null));
 			if (forwardDirection)
 			{
 				provider.CsrSorForward(matrix.NumRows, matrix.RawValues, matrix.RawRowOffsets, matrix.RawColIndices,

@@ -30,9 +30,8 @@ namespace MGroup.LinearAlgebra.Tests.Reordering
 			{
 				var pattern = SparsityPatternSymmetric.CreateFromDense(Matrix.CreateFromArray(SparsePosDef10by10.Matrix));
 				var orderingAlg = new AmdSymmetricOrdering();
-				(int[] permutation, bool oldToNew) = orderingAlg.FindPermutation(pattern);
-				Assert.True(!oldToNew);
-				comparer.AssertEqual(SparsePosDef10by10.MatlabPermutationAMD, permutation);
+				Permutation permutation = orderingAlg.FindPermutation(pattern);
+				comparer.AssertEqual(SparsePosDef10by10.MatlabPermutationAMD, permutation.InversePermutationArrayLazy);
 			});
 		}
 
@@ -47,9 +46,8 @@ namespace MGroup.LinearAlgebra.Tests.Reordering
 				int[] cscRowIndices = SparsePosDef10by10.SymmetricCscRowIndices;
 
 				var orderingAlg = new AmdSymmetricOrdering();
-				(int[] permutation, bool oldToNew) = orderingAlg.FindPermutation(order, cscRowIndices, cscColOffsets);
-				Assert.True(!oldToNew);
-				comparer.AssertEqual(SparsePosDef10by10.MatlabPermutationAMD, permutation);
+				Permutation permutation = orderingAlg.FindPermutation(order, cscRowIndices, cscColOffsets);
+				comparer.AssertEqual(SparsePosDef10by10.MatlabPermutationAMD, permutation.InversePermutationArrayLazy);
 			});
 		}
 	}

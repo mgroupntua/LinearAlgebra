@@ -15,9 +15,6 @@ using Xunit;
 
 namespace MGroup.LinearAlgebra.Tests.Iterative.Stationary
 {
-	/// <summary>
-	/// Tests for <see cref="GaussSeidel"/>.
-	/// </summary>
 	public static class StationaryAlgorithmTests
 	{
 		[Fact]
@@ -41,10 +38,31 @@ namespace MGroup.LinearAlgebra.Tests.Iterative.Stationary
 		}
 
 		[Fact]
+		private static void TestGaussSeidelSymmetricSolution()
+		{
+			IStationaryIteration stationaryIteration = new SgsIterationCsr();
+			int numIterations = 10;
+			double convergenceTolerance = 1E-9;
+			double entrywiseTolerance = 1E-10;
+			TestSystemSolution(stationaryIteration, numIterations, convergenceTolerance, entrywiseTolerance);
+		}
+
+		[Fact]
 		private static void TestJacobiSolution()
 		{
 			IStationaryIteration stationaryIteration = new JacobiIterationCsr();
 			int numIterations = 27;
+			double convergenceTolerance = 1E-9;
+			double entrywiseTolerance = 1E-9;
+			TestSystemSolution(stationaryIteration, numIterations, convergenceTolerance, entrywiseTolerance);
+		}
+
+		[Fact]
+		private static void TestJacobiWeightedSolution()
+		{
+			double omega = 0.9;
+			IStationaryIteration stationaryIteration = new WeightedJacobiIterationCsr(omega);
+			int numIterations = 22;
 			double convergenceTolerance = 1E-9;
 			double entrywiseTolerance = 1E-9;
 			TestSystemSolution(stationaryIteration, numIterations, convergenceTolerance, entrywiseTolerance);
@@ -83,7 +101,7 @@ namespace MGroup.LinearAlgebra.Tests.Iterative.Stationary
 			TestSystemSolution(stationaryIteration, numIterations, convergenceTolerance, entrywiseTolerance);
 		}
 
-		private static void TestSystemSolution(IStationaryIteration stationaryIteration, int numIterations, 
+		private static void TestSystemSolution(IStationaryIteration stationaryIteration, int numIterations,
 			double convergenceTolerance, double entrywiseTolerance)
 		{
 			var matrix = CsrMatrix.CreateFromArrays(SparsePosDef10by10.Order, SparsePosDef10by10.Order,

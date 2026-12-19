@@ -1,5 +1,7 @@
 namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 {
+	using System.Diagnostics;
+
 	using MGroup.LinearAlgebra.Vectors;
 
 	/// <summary>
@@ -26,6 +28,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 
 		public override void Execute(Vector rhs, Vector solution)
 		{
+			Debug.Assert((matrix is not null) && (diagonalOffsets is not null));
 			if (forwardDirection)
 			{
 				provider.CsrGaussSeidelForward(matrix.NumRows, matrix.RawValues, matrix.RawRowOffsets, matrix.RawColIndices,

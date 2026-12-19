@@ -1,28 +1,36 @@
 namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 {
+	using System;
 	using System.Collections.Generic;
 
 	using MGroup.LinearAlgebra.Commons;
 	using MGroup.LinearAlgebra.Exceptions;
-	using MGroup.LinearAlgebra.Matrices;
 	using MGroup.LinearAlgebra.Implementations.Managed;
+	using MGroup.LinearAlgebra.Matrices;
+	using MGroup.LinearAlgebra.Reduction;
 	using MGroup.LinearAlgebra.Vectors;
 
-	public abstract class CsrStationaryIterationBase : IStationaryIteration
+	public abstract class CsrStationaryIterationBase : IStationaryIteration, IDisposable
 	{
-		protected readonly List<IStationaryIteration> linkedIterations = new List<IStationaryIteration>();
+		private readonly static CsrStationaryIterationCache cache = new();
+
 		protected readonly ManagedStationaryIterationProvider provider;
-		protected CsrMatrix matrix;
-		protected int[] diagonalOffsets;
+		protected CsrMatrix? matrix;
+		protected int[]? diagonalOffsets;
 
 		public CsrStationaryIterationBase()
 		{
 			provider = new ManagedStationaryIterationProvider();
 		}
 
-		public void LinkWith(IStationaryIteration other)
+		public void Dispose()
 		{
-			linkedIterations.Add(other);
+			if (matrix is CsrMatrix csr)
+			{
+				cache.Unregister(csr, this);
+				matrix = null;
+				diagonalOffsets = null;
+			}
 		}
 
 		public virtual void UpdateMatrix(IReadOnlyMatrix matrix, bool isPatternModified)
@@ -30,25 +38,19 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 			Preconditions.CheckSquare(matrix);
 			if (matrix is CsrMatrix csrMatrix)
 			{
-				this.matrix = csrMatrix;
-
-				if (isPatternModified || diagonalOffsets == null)
+				if (isPatternModified)
 				{
-					foreach (IStationaryIteration iteration in linkedIterations)
+					if (this.matrix is CsrMatrix previousMatrix)
 					{
-						if (iteration is CsrStationaryIterationBase csrIteration)
-						{
-							diagonalOffsets = csrIteration.diagonalOffsets;
-							return;
-						}
-					}
-
-					if (diagonalOffsets == null)
-					{
-						diagonalOffsets = provider.LocateDiagonalOffsetsCsr(
-							matrix.NumRows, csrMatrix.RawRowOffsets, csrMatrix.RawColIndices);
+						cache.Unregister(previousMatrix, this);
+						diagonalOffsets = null;
 					}
 				}
+
+				this.matrix = csrMatrix;
+				diagonalOffsets = cache.GetOrCreateDiagOffsets(csrMatrix,
+					() => provider.LocateDiagonalOffsetsCsr(csrMatrix.NumRows, csrMatrix.RawRowOffsets, csrMatrix.RawColIndices));
+				cache.Register(csrMatrix, this);
 			}
 			else
 			{

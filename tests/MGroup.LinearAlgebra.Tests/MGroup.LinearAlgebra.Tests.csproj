@@ -57,4 +57,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="files\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+
 </Project>

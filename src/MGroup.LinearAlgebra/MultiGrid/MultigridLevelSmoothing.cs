@@ -21,14 +21,12 @@ namespace MGroup.LinearAlgebra.AlgebraicMultiGrid
 
 		public MultigridLevelSmoothing AddPreSmoother(IStationaryIteration stationaryIteration, int numApplications)
 		{
-			LinkWithExistingSmoothers(stationaryIteration);
 			preSmoothers.Add((stationaryIteration, numApplications));
 			return this;
 		}
 
 		public MultigridLevelSmoothing AddPostSmoother(IStationaryIteration stationaryIteration, int numApplications)
 		{
-			LinkWithExistingSmoothers(stationaryIteration);
 			postSmoothers.Add((stationaryIteration, numApplications));
 			return this;
 		}
@@ -98,25 +96,6 @@ namespace MGroup.LinearAlgebra.AlgebraicMultiGrid
 			if (postSmoothers.Count == 0)
 			{
 				throw new InvalidOperationException("There are no post-smoothers defined");
-			}
-		}
-
-		private void LinkWithExistingSmoothers(IStationaryIteration newIteration)
-		{
-			foreach ((IStationaryIteration existingIteration, _) in preSmoothers)
-			{
-				if (newIteration != existingIteration)
-				{
-					newIteration.LinkWith(existingIteration);
-				}
-			}
-
-			foreach ((IStationaryIteration existingIteration, _) in postSmoothers)
-			{
-				if (newIteration != existingIteration)
-				{
-					newIteration.LinkWith(existingIteration);
-				}
 			}
 		}
 	}

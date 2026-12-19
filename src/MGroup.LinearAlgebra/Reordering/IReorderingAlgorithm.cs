@@ -10,12 +10,8 @@ namespace MGroup.LinearAlgebra.Reordering
 		/// pattern. The returned permutation can be new-to-old or old-to-new.
 		/// </summary>
 		/// <param name="pattern">The indices of the non-zero entries of a symmetric matrix.</param>
-		/// <returns>
-		/// permutation: An array containing the fill reducing permutation.
-		/// oldToNew: If false, then the permutation is defined as reordered[i] = original[permutation[i]].
-		///     If true, the permutation is defined as reordered[permutation[i]] = original[i].
-		/// </returns>
-		(int[] permutation, bool oldToNew) FindPermutation(SparsityPatternSymmetric pattern);
+		/// <returns>The permutation array(s) encapsulated inside a <see cref="Permutation"/> object.</returns>
+		Permutation FindPermutation(SparsityPatternSymmetric pattern);
 
 		/// <summary>
 		/// Finds a fill-reducting permutation for the rows/columns of a symmetric sparse matrix, described by its sparsity
@@ -28,11 +24,8 @@ namespace MGroup.LinearAlgebra.Reordering
 		/// <param name="cscColOffsets">
 		/// Array that contains the offsets into <paramref name="cscRowIndices"/> of each column, in symmetric CSC format.
 		/// </param>
-		/// <returns>
+		/// <returns>The permutation array(s) encapsulated inside a <see cref="Permutation"/> object.</returns>
 		/// permutation: An array containing the fill reducing permutation.
-		/// oldToNew: If false, then the permutation is defined as reordered[i] = original[permutation[i]].
-		///     If true, the permutation is defined as reordered[permutation[i]] = original[i].
-		/// </returns>
-		(int[] permutation, bool oldToNew) FindPermutation(int order, int[] cscRowIndices, int[] cscColOffsets);
+		Permutation FindPermutation(int order, int[] cscRowIndices, int[] cscColOffsets);
 	}
 }

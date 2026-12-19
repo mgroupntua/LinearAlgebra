@@ -6,6 +6,7 @@ namespace MGroup.LinearAlgebra.Commons
 
 	using MGroup.LinearAlgebra.Exceptions;
 	using MGroup.LinearAlgebra.Matrices;
+	using MGroup.LinearAlgebra.Reordering;
 	using MGroup.LinearAlgebra.Vectors;
 
 	/// <summary>
@@ -170,6 +171,16 @@ namespace MGroup.LinearAlgebra.Commons
 				throw new NonMatchingDimensionsException(
 					$"The result of ({matrix.NumColumns} x {matrix.NumRows}) * ({lhsVector.Length} x 1)" +
 					$" must be ({matrix.NumColumns} x 1), but a ({rhsVector.Length} x 1) vector was provided.");
+			}
+		}
+
+		public static void CheckRowAndColumnPermutation(IIndexable2D matrix, Permutation permutation)
+		{
+			if ((matrix.NumRows != permutation.Order) || (matrix.NumColumns != permutation.Order))
+			{
+				string message = $"Matrix has dimensions ({matrix.NumRows}x{matrix.NumColumns})," +
+					$" while the permutation assumesns {permutation.Order} rows and columns.";
+				throw new NonMatchingDimensionsException(message);
 			}
 		}
 
