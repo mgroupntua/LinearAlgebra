@@ -1,19 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.1.32414.318
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329 stable
 MinimumVisualStudioVersion = 10.0.40219.1
-
-# ------------------------
-# Local Dev Solution File
-# ------------------------
-# This solution includes external repo dependencies as project references. It is for cross-repo development.
-# DO NOT use it for publishing or CI/CD.
-# DO NOT COMMIT new code under "dependencies". They are read-only links.
-# It includes local project references to the projects:
-# - MGroup.Environments
-# -------------------------------------------------------------
-
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{960E247E-1475-45BD-8D46-26D3D0677FDA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D4252C12-DA3E-4A75-982F-96F9B1603D47}"
@@ -31,6 +20,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "depend", "depend", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MGroup.Environments", "..\Environments\src\MGroup.Environments\MGroup.Environments.csproj", "{826FD467-A574-5CB6-3EF5-52854C311BAF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MGroup.LinearAlgebra.Distributed.MpiTests", "tests\MGroup.LinearAlgebra.Distributed.MpiTests\MGroup.LinearAlgebra.Distributed.MpiTests.csproj", "{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -62,6 +53,10 @@ Global
 		{826FD467-A574-5CB6-3EF5-52854C311BAF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{826FD467-A574-5CB6-3EF5-52854C311BAF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{826FD467-A574-5CB6-3EF5-52854C311BAF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -73,6 +68,7 @@ Global
 		{0C609D6B-D2CC-4EF9-B1AF-734ABCC2DD4D} = {D4252C12-DA3E-4A75-982F-96F9B1603D47}
 		{39B4152E-7E5E-480E-956E-CFA62A7FABE5} = {960E247E-1475-45BD-8D46-26D3D0677FDA}
 		{826FD467-A574-5CB6-3EF5-52854C311BAF} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{3DE2544C-16F2-A9AA-E9BB-316ED25E8CB1} = {D4252C12-DA3E-4A75-982F-96F9B1603D47}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {0B549AB6-C402-4735-9A77-2FC85C81C393}

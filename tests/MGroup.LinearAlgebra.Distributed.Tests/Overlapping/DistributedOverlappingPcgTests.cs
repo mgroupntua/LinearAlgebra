@@ -86,28 +86,10 @@ namespace MGroup.LinearAlgebra.Distributed.Tests.Overlapping
 			Assert.True(distributedXExpected.Equals(distributedX, tol));
 		}
 
-		public static void RunMpiTests()
-		{
-			// Launch 3 processes
-			using (var mpiEnvironment = new MpiEnvironment(new MasterSlavesGlobalOperationStrategy()))
-			{
-				MpiDebugUtilities.AssistDebuggerAttachment();
-
-				TestBlockPcg(mpiEnvironment);
-				TestPcg(mpiEnvironment);
-
-				MpiDebugUtilities.DoSerially(MPI.Communicator.world,
-					() => Console.WriteLine($"Process {MPI.Communicator.world.Rank}: All tests passed"));
-			}
-		}
-
 		private static Matrix GetMatrixA(int nodeID) => DistributedOverlappingMatrixTests.GetMatrixA(nodeID);
 
 		private static Vector GetVectorAx(int nodeID) => DistributedOverlappingMatrixTests.GetVectorAx(nodeID);
 
 		private static Vector GetVectorX(int nodeID) => DistributedOverlappingVectorTests.GetX(nodeID);
-
-
-
 	}
 }

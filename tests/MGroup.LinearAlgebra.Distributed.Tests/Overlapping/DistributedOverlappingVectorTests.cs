@@ -173,25 +173,6 @@ namespace MGroup.LinearAlgebra.Distributed.Tests.Overlapping
 			Assert.True(distributedOutputW.Equals(distributedInputW, tol));
 		}
 
-		public static void RunMpiTests()
-		{
-			// Launch 3 processes
-			using (var mpiEnvironment = new MpiEnvironment(new MasterSlavesGlobalOperationStrategy()))
-			{
-				MpiDebugUtilities.AssistDebuggerAttachment();
-
-				TestAxpyVectors(mpiEnvironment);
-				TestDotProduct(mpiEnvironment);
-				TestEqualVectors(mpiEnvironment);
-				TestLinearCombinationVectors(mpiEnvironment);
-				TestScaleVector(mpiEnvironment);
-				TestSumOverlappingEntries(mpiEnvironment);
-
-				MpiDebugUtilities.DoSerially(MPI.Communicator.world,
-					() => Console.WriteLine($"Process {MPI.Communicator.world.Rank}: All tests passed"));
-			}
-		}
-
 		internal static Vector GetX(int nodeID)
 		{
 			var x = Vector.CreateZero(3);
