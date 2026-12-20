@@ -1,7 +1,10 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+
 using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
@@ -35,4 +38,4 @@ using Xunit;
 
 // The following will prevent XUnit from running tests in parallel. Normally it should not be necessary, but up until 10/12/2018
 // it was not worth the effort to make the classes used in some tests thread-safe.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]

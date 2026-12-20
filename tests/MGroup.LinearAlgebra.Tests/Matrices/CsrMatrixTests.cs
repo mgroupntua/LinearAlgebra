@@ -93,7 +93,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             Assert.True(csr.Equals(full));
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestGetColumn()
         {
 			var matrix = CsrMatrix.CreateFromArrays(SparseRectangular10by5.NumRows, SparseRectangular10by5.NumCols,
@@ -107,8 +107,8 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             }
         }
 
-        [SkippableFact(typeof(PerformanceBottleneckException))]
-        private static void TestGetRow()
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
+		private static void TestGetRow()
         {
             var matrix = CsrMatrix.CreateFromArrays(SparseRectangular10by5.NumRows, SparseRectangular10by5.NumCols,
                 SparseRectangular10by5.CsrValues, SparseRectangular10by5.CsrColIndices, SparseRectangular10by5.CsrRowOffsets,

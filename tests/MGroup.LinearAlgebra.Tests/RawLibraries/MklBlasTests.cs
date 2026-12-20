@@ -19,10 +19,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 	{
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-13);
 
-		[SkippableFact]
+		[Fact]
 		private static void RunComputeNetExample()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
 
 			//Variable typeA is not used and it triggers a warning
 #pragma warning disable CS0219
@@ -94,10 +94,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 			CBlas.Ssymm(layout, side, uplo, m, n, alpha, ref a[0], lda, ref b[0], ldb, beta, ref c[0], ldc);
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestAxpy()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
 
 			int n = 5;
 			double[] a = { 1, 2, 3, 4, 5 };
@@ -111,10 +111,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 			comparer.AssertEqual(cExpected, cComputed);
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestDdot()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
 
 			int n = 5;
 			double[] a = { 1, 2, 3, 4, 5 };
@@ -124,10 +124,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 			comparer.AssertEqual(dotExpected, dotComputed);
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestDgemv()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
 
 			CBLAS_LAYOUT layout = CBLAS_LAYOUT.CblasColMajor;
 			CBLAS_TRANSPOSE transA = CBLAS_TRANSPOSE.CblasNoTrans;

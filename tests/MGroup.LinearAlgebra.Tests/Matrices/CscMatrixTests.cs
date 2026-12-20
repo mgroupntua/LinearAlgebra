@@ -38,8 +38,8 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             Assert.True(csc.Equals(full));
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
-        private static void TestGetColumn()
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
+		private static void TestGetColumn()
 		{
             var matrix = CscMatrix.CreateFromArrays(SparseRectangular10by5.NumRows, SparseRectangular10by5.NumCols,
                 SparseRectangular10by5.CscValues, SparseRectangular10by5.CscRowIndices, SparseRectangular10by5.CscColOffsets,
@@ -52,8 +52,8 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             }
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
-        private static void TestGetRow()
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
+		private static void TestGetRow()
 		{
             var matrix = CscMatrix.CreateFromArrays(SparseRectangular10by5.NumRows, SparseRectangular10by5.NumCols,
                 SparseRectangular10by5.CscValues, SparseRectangular10by5.CscRowIndices, SparseRectangular10by5.CscColOffsets,

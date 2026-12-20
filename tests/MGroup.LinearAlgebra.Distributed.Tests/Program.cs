@@ -6,7 +6,7 @@ namespace MGroup.LinearAlgebra.Distributed.Tests
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static void RunMpiTests(string[] args)
         {
             DistributedOverlappingIndexerTests.RunMpiTests();
             DistributedOverlappingVectorTests.RunMpiTests();

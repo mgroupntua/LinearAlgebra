@@ -25,17 +25,17 @@ namespace MGroup.LinearAlgebra.Tests.Reordering
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-13);
 		private static readonly IImplementationProvider provider = new NativeWin64ImplementationProvider();
 
-		[SkippableFact]
+		[Fact]
 		private static void TestReorderingAmdSuiteSparse()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 			AmdSymmetricOrderingTests.TestFindPermutationGivenPattern(provider);
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestReorderingCamdSuiteSparse()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			int n = SparsePosDef10by10.Order;
 			var pattern = SparsityPatternSymmetric.CreateFromDense(Matrix.CreateFromArray(SparsePosDef10by10.Matrix));

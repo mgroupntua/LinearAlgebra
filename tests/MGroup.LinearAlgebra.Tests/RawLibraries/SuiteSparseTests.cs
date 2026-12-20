@@ -16,10 +16,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 	{
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-13);
 
-		[SkippableFact]
+		[Fact]
 		private static void TestCholeskySolver()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			// Define linear system
 			const int n = 4;
@@ -46,10 +46,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 			SuiteSparsePInvokes.DestroyCommon(ref handle);
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestReordering()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			int order = SparseSymm5by5.Order;
 			int[] rowIndices = SparseSymm5by5.CscRowIndices;

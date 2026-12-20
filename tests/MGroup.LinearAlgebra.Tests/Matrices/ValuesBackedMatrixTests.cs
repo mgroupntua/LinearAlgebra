@@ -1,10 +1,13 @@
 using System;
 using System.IO;
+using System.Runtime.Serialization;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
 
 using MGroup.LinearAlgebra.Commons;
 using MGroup.LinearAlgebra.Exceptions;
 using MGroup.LinearAlgebra.Matrices;
+using MGroup.LinearAlgebra.Serialization;
 using MGroup.LinearAlgebra.Tests.Mocking;
 using MGroup.LinearAlgebra.Tests.TestData;
 using MGroup.LinearAlgebra.Tests.Utilities;
@@ -172,13 +175,13 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 		{
 			var originalMatrix = new MockValuesBackedMatrix(
 				SquareInvertible10by10.Order, SquareInvertible10by10.Order, SquareInvertible10by10.MatrixAsRowMajor);
-			var formatter = new BinaryFormatter();
 			using (var stream = new MemoryStream())
 			{
-				formatter.Serialize(stream, originalMatrix);
+				BinaryObjectSerializer.Serialize(stream, originalMatrix);
 				stream.Seek(0, SeekOrigin.Begin);
-				var deserializedMatrix = (MockValuesBackedMatrix)formatter.Deserialize(stream);
+				var deserializedMatrix = (MockValuesBackedMatrix)BinaryObjectSerializer.Deserialize(stream);
 
+				Assert.NotNull(deserializedMatrix);
 				Assert.True(originalMatrix.Equals(deserializedMatrix));
 			}
 		}

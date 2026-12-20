@@ -19,7 +19,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 	{
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-13);
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		public static void TestEquality()
 		{
 			var full = Matrix.CreateFromArray(SparsePosDef10by10.Matrix);

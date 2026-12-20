@@ -38,7 +38,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             comparer.AssertEqual(zero, matrix);
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
         private static void TestGetColumn()
 		{
             var matrix = TriangularUpper.CreateFromArray(UpperInvertible10by10.Matrix);
@@ -50,7 +50,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             }
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestGetRow()
         {
             var matrix = TriangularUpper.CreateFromArray(UpperInvertible10by10.Matrix);
