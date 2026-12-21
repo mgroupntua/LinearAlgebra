@@ -76,7 +76,7 @@ namespace MGroup.LinearAlgebra.Reordering
 		{
 			if (permutationArray is null)
 			{
-				Debug.Assert(inversePermutationArray is not null);
+				Debug.Assert(inversePermutationArray is not null, "Either the direct or the inverse permutation array must be available at this point.");
 				permutationArray = InvertArray(inversePermutationArray);
 			}
 			else
@@ -90,7 +90,36 @@ namespace MGroup.LinearAlgebra.Reordering
 			return inverse;
 		}
 
-		public Vector PermuteVectorIntoResult(Vector original)
+		public int[] PermuteIntArray(int[] original)
+		{
+			var result = new int[Order];
+			PermuteIntArrayIntoResult(original, result);
+			return result;
+		}
+
+		public void PermuteIntArrayIntoResult(int[] original, int[] result)
+		{
+			int numEntries = this.Order;
+			Preconditions.CheckVectorDimensions(original.Length, numEntries);
+			Preconditions.CheckVectorDimensions(result.Length, numEntries);
+			if (permutationArray is null)
+			{
+				Debug.Assert(inversePermutationArray is not null, "Either the direct or the inverse permutation array must be available at this point.");
+				for (int i = 0; i < numEntries; ++i)
+				{
+					result[i] = original[inversePermutationArray[i]]; // i is new index
+				}
+			}
+			else
+			{
+				for (int i = 0; i < numEntries; ++i)
+				{
+					result[permutationArray[i]] = original[i]; // i is old index
+				}
+			}
+		}
+
+		public Vector PermuteVector(Vector original)
 		{
 			Preconditions.CheckVectorDimensions(original.Length, this.Order);
 			var result = Vector.CreateZero(original.Length);
