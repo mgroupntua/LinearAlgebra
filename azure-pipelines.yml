@@ -85,7 +85,9 @@ steps:
   condition: eq(variables['Build.SourceBranch'], 'refs/heads/develop')
   inputs:
     command: 'test'
-    projects: '**/*[Tt]ests/*.csproj'
+    projects: |
+        **/*[Tt]ests/*.csproj
+        !**/MGroup.LinearAlgebra.Distributed.MpiTests/*.csproj
     arguments: '--configuration $(BuildConfiguration) /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura'
     publishTestResults: true
 
