@@ -1,17 +1,13 @@
 namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 {
-	using System;
-	using System.Collections.Generic;
-	using System.Text;
+	using System.Diagnostics;
 
-	using MGroup.LinearAlgebra.Commons;
-	using MGroup.LinearAlgebra.Exceptions;
 	using MGroup.LinearAlgebra.Matrices;
 	using MGroup.LinearAlgebra.Vectors;
 
 	public class JacobiIterationCsr : CsrStationaryIterationBase
 	{
-		private double[] workArray;
+		private double[]? workArray;
 
 		public override string Name => "Jacobi";
 
@@ -19,6 +15,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 
 		public override void Execute(Vector rhs, Vector solution)
 		{
+			Debug.Assert((matrix is not null) && (diagonalOffsets is not null) && (workArray is not null));
 			provider.CsrJacobi(matrix.NumRows, matrix.RawValues, matrix.RawRowOffsets, matrix.RawColIndices,
 					diagonalOffsets, rhs.RawData, solution.RawData, workArray);
 		}
@@ -26,7 +23,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 		public override void UpdateMatrix(IReadOnlyMatrix matrix, bool isPatternModified)
 		{
 			base.UpdateMatrix(matrix, isPatternModified);
-			if (isPatternModified || workArray == null)
+			if (isPatternModified || (workArray is null))
 			{
 				workArray = new double[matrix.NumColumns];
 			}

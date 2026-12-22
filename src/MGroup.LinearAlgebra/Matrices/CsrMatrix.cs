@@ -161,6 +161,26 @@ namespace MGroup.LinearAlgebra.Matrices
 			=> matrixLeft.Multiply(vectorRight, false);
 		#endregion
 
+		public double[] CalcAbsRowSums()
+		{
+			var rowSums = new double[NumRows];
+
+			for (int row = 0; row < NumRows; ++row)
+			{
+				double rowSum = 0.0;
+				int rowStart = rowOffsets[row];
+				int rowEnd = rowOffsets[row + 1];
+				for (int t = rowStart; t < rowEnd; ++t)
+				{
+					rowSum += Math.Abs(values[t]);
+				}
+
+				rowSums[row] = rowSum;
+			}
+
+			return rowSums;
+		}
+
 		public override Matrix CopyToFullMatrix()
 		{
 			Matrix fullMatrix = Matrix.CreateZero(this.NumRows, this.NumColumns);
@@ -257,6 +277,28 @@ namespace MGroup.LinearAlgebra.Matrices
 				if (entryOffset != zeroEntryOffset) colVector[i] = values[entryOffset];
 			}
 			return Vector.CreateFromArray(colVector, false);
+		}
+
+		public double[] GetDiagonalAbs()
+		{
+			int n = NumRows;
+			var diagonal = new double[n];
+			for (int i = 0; i < n; ++i)
+			{
+				int rowStart = rowOffsets[i];
+				int rowEnd = rowOffsets[i + 1];
+				for (int t = rowStart; t < rowEnd; ++t)
+				{
+					int j = RawColIndices[t];
+					if (j == i)
+					{
+						diagonal[i] = Math.Abs(values[t]);
+						break;
+					}
+				}
+			}
+
+			return diagonal;
 		}
 
 		public override double[] GetDiagonalAsArray()
@@ -550,9 +592,219 @@ namespace MGroup.LinearAlgebra.Matrices
 			}
 		}
 
+		/// <summary>
+		/// A[i,j] = |A[i,j]| / m(i), where m(i) = max(abs(A[i,j])), j=1,...n.
+		/// Namely m(i) is the max of the absolute values of row i.
+		/// </summary>
+		public void NormalizeMaxAbs()
+		{
+			// Normalization:
+			for (int i = 0; i < NumRows; ++i)
+			{
+				int rowStart = rowOffsets[i];
+				int rowEnd = rowOffsets[i + 1];
+
+				double rowMax = 0.0;
+
+				for (int t = rowStart; t < rowEnd; ++t)
+				{
+					double abs = Math.Abs(values[t]); // Use absolute values, since strength represents distances.
+					values[t] = abs; // Each value loses its sign
+					if (abs > rowMax)
+					{
+						rowMax = abs;
+					}
+				}
+
+				// Scale each row by its max abs.
+				if (rowMax > 0.0)
+				{
+					for (int t = rowStart; t < rowEnd; ++t)
+					{
+						values[t] /= rowMax;
+					}
+				}
+			}
+		}
+
 		public override double Reduce(
 			double identityValue, ProcessEntry processEntry, ProcessZeros processZeros, Finalize finalize)
 			=> ReduceNonSymmetric(identityValue, processEntry, processZeros, finalize);
+
+		/// <summary>
+		/// Each block is replaced by a scalar equal to 0. The matrix must be sorted without duplicates.
+		/// </summary>
+		public CsrMatrix ReduceByBlocksEmpty(int rowBlockSize, int colBlockSize)
+		{
+			if ((NumRows <= 0) || (NumColumns <= 0)) throw new NonMatchingDimensionsException();
+			if (rowBlockSize <= 0) throw new ArgumentOutOfRangeException(nameof(rowBlockSize));
+			if (colBlockSize <= 0) throw new ArgumentOutOfRangeException(nameof(colBlockSize));
+
+			int numBlockRows = 1 + (NumRows - 1) / rowBlockSize;
+			int numBlockCols = 1 + (NumColumns - 1) / colBlockSize;
+
+			// Maximum possible number of output entries. Every stored input entry can contribute to at most one block.
+			var resultColIndices = new int[NumNonZeros];
+			var resultRowOffsets = new int[numBlockRows + 1];
+
+			// Construct the output CSR structure.
+			var seen = new int[numBlockCols]; // Zero means unseen. Each block row gets a distinct positive stamp.
+			int nnz = 0;
+			for (int blockRow = 0; blockRow < numBlockRows; blockRow++)
+			{
+				int blockStart = nnz;
+				int firstRow = blockRow * rowBlockSize;
+				int endRow = Math.Min(firstRow + rowBlockSize, NumRows);
+
+				// Stamps start at 1, so zero means "not seen".
+				int stamp = blockRow + 1;
+				for (int row = firstRow; row < endRow; row++)
+				{
+					for (int k = rowOffsets[row]; k < rowOffsets[row + 1]; k++)
+					{
+						int blockCol = RawColIndices[k] / colBlockSize;
+						if (seen[blockCol] != stamp)
+						{
+							seen[blockCol] = stamp;
+							resultColIndices[nnz++] = blockCol;
+						}
+					}
+				}
+
+				// Sort only this block row's output columns.
+				Array.Sort(resultColIndices, blockStart, nnz - blockStart);
+				resultRowOffsets[blockRow] = blockStart;
+			}
+
+			// Finalize the arrays
+			resultRowOffsets[numBlockRows] = nnz;
+			Array.Resize(ref resultColIndices, nnz); // Trim the maximum-capacity array to the actual output size.
+			var resultValues = new double[nnz];
+
+			return CsrMatrix.CreateFromArrays(numBlockRows, numBlockCols, resultValues, resultColIndices, resultRowOffsets, checkInput: false);
+		}
+
+		/// <summary>
+		/// Each block is replaced by a scalar equal to the block's Frobernius norm. Must be sorted without duplicates.
+		/// </summary>
+		public CsrMatrix ReduceByBlocksFroberniusNorm(int rowBlockSize, int colBlockSize)
+		{
+			CsrMatrix result = ReduceByBlocksEmpty(rowBlockSize, colBlockSize);
+			int numBlockRows = result.NumRows;
+			int[] resultRowOffsets = result.rowOffsets;
+			int[] resultColIndices = result.RawColIndices;
+			double[] resultValues = result.values;
+
+			// Accumulate squared values into output entries.
+			for (int blockRow = 0; blockRow < numBlockRows; blockRow++)
+			{
+				int firstRow = blockRow * rowBlockSize;
+				int endRow = Math.Min(firstRow + rowBlockSize, NumRows);
+
+				int blockStart = resultRowOffsets[blockRow];
+				int blockEnd = resultRowOffsets[blockRow + 1];
+
+				for (int row = firstRow; row < endRow; row++)
+				{
+					// Each source row has sorted columns, so its block columns are sorted too.
+					// Start from the beginning of the output block row for each source row.
+					int p = blockStart;
+
+					for (int k = rowOffsets[row]; k < rowOffsets[row + 1]; k++)
+					{
+						int blockCol = RawColIndices[k] / colBlockSize;
+						while (p < blockEnd && resultColIndices[p] < blockCol)
+						{
+							p++;
+						}
+
+						if (p >= blockEnd || resultColIndices[p] != blockCol)
+						{
+							throw new InvalidOperationException("Output structure does not match input.");
+						}
+
+						double value = values[k];
+						resultValues[p] += value * value;
+					}
+				}
+			}
+
+			// Finalization: sqrt(sum of squares).
+			for (int i = 0; i < resultValues.Length; i++)
+			{
+				resultValues[i] = Math.Sqrt(resultValues[i]);
+			}
+
+			return result;
+		}
+
+		public void ScaleRows(double[] diagonal, bool invertDiagonal)
+		{
+			if (diagonal.Length != NumRows)
+			{
+				throw new ArgumentException("The diagonal length must match the number of matrix rows.", nameof(diagonal));
+			}
+
+			if (invertDiagonal)
+			{
+				for (int i = 0; i < NumRows; ++i)
+				{
+					double scale = 1.0 / diagonal[i];
+					int rowStart = rowOffsets[i];
+					int rowEnd = rowOffsets[i + 1];
+
+					for (int t = rowStart; t < rowEnd; ++t)
+					{
+						values[t] *= scale;
+					}
+				}
+			}
+			else
+			{
+				for (int i = 0; i < NumRows; ++i)
+				{
+					double scale = diagonal[i];
+					int rowStart = rowOffsets[i];
+					int rowEnd = rowOffsets[i + 1];
+
+					for (int t = rowStart; t < rowEnd; ++t)
+					{
+						values[t] *= scale;
+					}
+				}
+			}
+		}
+
+		public void SetAllNonZeros(double value) => Array.Fill(values, value);
+
+		public void SortColumnIndicesOfEachRow()
+		{
+			int numRows = NumRows;
+
+			for (int i = 0; i < numRows; i++)
+			{
+				int start = rowOffsets[i];
+				int end = rowOffsets[i + 1];
+
+				for (int j = start + 1; j < end; j++)
+				{
+					int col = colIndices[j];
+					double value = values[j];
+
+					int k = j - 1;
+
+					while (k >= start && colIndices[k] > col)
+					{
+						colIndices[k + 1] = colIndices[k];
+						values[k + 1] = values[k];
+						k--;
+					}
+
+					colIndices[k + 1] = col;
+					values[k + 1] = value;
+				}
+			}
+		}
 
 		public override IMatrix Transpose() => TransposeToCSC(true);
 

@@ -2,12 +2,16 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
 
 using MGroup.LinearAlgebra.Commons;
 using MGroup.LinearAlgebra.Implementations;
+using MGroup.LinearAlgebra.Serialization;
+using MGroup.LinearAlgebra.Tests.Mocking;
 using MGroup.LinearAlgebra.Tests.TestData;
 using MGroup.LinearAlgebra.Tests.Utilities;
 using MGroup.LinearAlgebra.Vectors;
+
 using Xunit;
 
 namespace MGroup.LinearAlgebra.Tests.Vectors
@@ -171,13 +175,13 @@ namespace MGroup.LinearAlgebra.Tests.Vectors
 		private static void TestSerialization()
 		{
 			var originalVector = Vector.CreateFromArray(TestVectors.Vector1);
-			var formatter = new BinaryFormatter();
 			using (var stream = new MemoryStream())
 			{
-				formatter.Serialize(stream, originalVector);
+				BinaryObjectSerializer.Serialize(stream, originalVector);
 				stream.Seek(0, SeekOrigin.Begin);
-				var deserializedVector = (Vector)formatter.Deserialize(stream);
+				var deserializedVector = (Vector)BinaryObjectSerializer.Deserialize(stream);
 
+				Assert.NotNull(deserializedVector);
 				Assert.True(originalVector.Equals(deserializedVector));
 			}
 		}

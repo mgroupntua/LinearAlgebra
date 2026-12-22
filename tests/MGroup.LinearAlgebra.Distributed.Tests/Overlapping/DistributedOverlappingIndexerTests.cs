@@ -259,27 +259,5 @@ namespace MGroup.LinearAlgebra.Distributed.Tests.Overlapping
 			});
 			Assert.Equal(NumGlobalEntries + 1, newIndexer.NumGlobalIndices);
 		}
-
-		public static void RunMpiTests()
-		{
-			// Launch 3 processes
-			using (var mpiEnvironment = new MpiEnvironment(new MasterSlavesGlobalOperationStrategy()))
-			{
-				MpiDebugUtilities.AssistDebuggerAttachment();
-
-				TestCountCommonEntries(mpiEnvironment);
-				TestCreateAllToAllBuffers(mpiEnvironment);
-				TestLocalCommonEntries(mpiEnvironment);
-				TestLocalNeighbors(mpiEnvironment);
-				TestNumLocalEntries(mpiEnvironment);
-				TestLocalMultiplicities(mpiEnvironment);
-				TestGlobalToLocalIndices(mpiEnvironment);
-				TestLocalToGlobalIndex(mpiEnvironment);
-				TestReuseAsBasisForNewIndexer(mpiEnvironment);
-
-				MpiDebugUtilities.DoSerially(MPI.Communicator.world,
-					() => Console.WriteLine($"Process {MPI.Communicator.world.Rank}: All tests passed"));
-			}
-		}
 	}
 }

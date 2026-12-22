@@ -2,17 +2,22 @@ namespace MGroup.LinearAlgebra.Iterative.PreconditionedConjugateGradient
 {
 	public class PureResidualConvergence : IPcgResidualConvergence
 	{
-		private double denominator;
+		public double Denominator { get; private set; } = double.NaN;
 
-		public IPcgResidualConvergence CopyWithInitialSettings()
+		public double ResidualNorm { get; private set; } = double.NaN;
+
+		public IPcgResidualConvergence CopyWithInitialSettings() => new PureResidualConvergence();
+
+		public double EstimateResidualNormRatio(PcgAlgorithmBase pcg)
 		{
-			var clone = new PureResidualConvergence();
-			clone.denominator = this.denominator;
-			return clone;
+			ResidualNorm = pcg.Residual.Norm2();
+			return ResidualNorm / Denominator;
 		}
 
-		public double EstimateResidualNormRatio(PcgAlgorithmBase pcg) => pcg.Residual.Norm2() / denominator;
-
-		public void Initialize(PcgAlgorithmBase pcg) => denominator = pcg.Rhs.Norm2();
+		public void Initialize(PcgAlgorithmBase pcg)
+		{
+			Denominator = pcg.Rhs.Norm2();
+			ResidualNorm = Denominator;
+		}
 	}
 }

@@ -769,9 +769,13 @@ namespace MGroup.LinearAlgebra.Matrices
 			if (isOverwritten) throw new MatrixDataOverwrittenException();
 			double[] submatrix = new double[colIndices.Length * rowIndices.Length];
 			int idxCounter = -1;
-			foreach (var j in colIndices)
+			foreach (int j in colIndices)
 			{
-				foreach (var i in rowIndices) submatrix[++idxCounter] = values[j * NumRows + i];
+				int colOffset = j * NumRows;
+				foreach (int i in rowIndices)
+				{
+					submatrix[++idxCounter] = values[colOffset + i];
+				}
 			}
 			return new Matrix(submatrix, rowIndices.Length, colIndices.Length);
 		}
@@ -797,6 +801,33 @@ namespace MGroup.LinearAlgebra.Matrices
 				}
 			}
 			return new Matrix(submatrix, numNewRows, numNewCols);
+		}
+
+		/// <summary>
+		/// Extracts a submatrix that contains specific rows of the original one.
+		/// </summary>
+		/// <param name="rowIndices">The indices of the rows to keep. Must be in [0, NumRows).</param>
+		/// <returns></returns>
+		public Matrix GetSubmatrixRows(int[] rowIndices)
+		{
+			int numRowsSubmatrix = rowIndices.Length;
+			int numRowsOriginal = NumRows;
+			int numColumns = NumColumns;
+
+			double[] original = values;
+			double[] submatrix = new double[numColumns * numRowsSubmatrix];
+
+			int idxCounter = -1;
+			for (int j = 0; j < numColumns; ++j)
+			{
+				int colOffset = j * numRowsOriginal;
+				foreach (int i in rowIndices)
+				{
+					submatrix[++idxCounter] = original[colOffset + i];
+				}
+			}
+
+			return Matrix.CreateFromArray(submatrix, numRowsSubmatrix, numColumns, copyArray: false);
 		}
 
 		public bool HasSameFormat(IReadOnlyMatrix other)

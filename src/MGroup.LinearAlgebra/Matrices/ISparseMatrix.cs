@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
+
 using MGroup.LinearAlgebra.Output;
 using MGroup.LinearAlgebra.Output.Formatting;
 
@@ -25,5 +27,15 @@ namespace MGroup.LinearAlgebra.Matrices
         /// Returns a data transfer object that contains the internal data structures of this matrix.
         /// </summary>
         SparseFormat GetSparseFormat();
-    }
+
+		public double NormFrobernius()
+		{
+			double sum = 0.0;
+			foreach (var entry in EnumerateNonZeros())
+			{
+				sum += entry.value * entry.value;
+			}
+			return Math.Sqrt(sum);
+		}
+	}
 }

@@ -18,10 +18,10 @@ namespace MGroup.LinearAlgebra.Tests.RawLibraries
 	{
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-13);
 
-		[SkippableFact]
+		[Fact]
 		internal static void TestDgetrf_Dgetrs()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64IntelMkl, TestSettings.SkipMessage);
 
 			int layout = LapackePInvokes.LAPACK_COL_MAJOR;
 			char transA = LapackePInvokes.LAPACK_NO_TRANSPOSE;

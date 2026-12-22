@@ -18,7 +18,7 @@ namespace MGroup.LinearAlgebra.Commons
 	/// </summary>
 	public static class Conversions
 	{
-		internal static double[,] Array2DLowerToSymmetric(double[,] array2D)
+		public static double[,] Array2DLowerToSymmetric(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -37,7 +37,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return symm;
 		}
 
-		internal static double[,] Array2DUpperToSymmetric(double[,] array2D)
+		public static double[,] Array2DUpperToSymmetric(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -72,7 +72,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] Array2DToFullRowMajor(double[,] array2D)
+		public static double[] Array2DToFullRowMajor(double[,] array2D)
 		{
 			int numRows = array2D.GetLength(0);
 			int numColumns = array2D.GetLength(1);
@@ -87,7 +87,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] Array2DToPackedLowerColMajor(double[,] array2D)
+		public static double[] Array2DToPackedLowerColMajor(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -107,7 +107,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] Array2DToPackedLowerRowMajor(double[,] array2D)
+		public static double[] Array2DToPackedLowerRowMajor(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -127,7 +127,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] Array2DToPackedUpperColMajor(double[,] array2D)
+		public static double[] Array2DToPackedUpperColMajor(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -147,7 +147,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] Array2DToPackedUpperRowMajor(double[,] array2D)
+		public static double[] Array2DToPackedUpperRowMajor(double[,] array2D)
 		{
 			if (array2D.GetLength(0) != array2D.GetLength(1))
 			{
@@ -167,7 +167,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array1D;
 		}
 
-		internal static double[] ColumnMajorToRowMajor(double[] colMajor, int numRows, int numCols)
+		public static double[] ColumnMajorToRowMajor(double[] colMajor, int numRows, int numCols)
 		{
 			double[] rowMajor = new double[numRows * numCols];
 			int idxCounter = -1;
@@ -182,7 +182,7 @@ namespace MGroup.LinearAlgebra.Commons
 		}
 
 		// TODO: This is no longer a conversion per se. I need to organize these methods
-		internal static void CopyUpperToLowerColMajor(double[] squareFullMatrix, int order)
+		public static void CopyUpperToLowerColMajor(double[] squareFullMatrix, int order)
 		{
 			for (int j = 0; j < order; ++j)
 			{
@@ -193,6 +193,17 @@ namespace MGroup.LinearAlgebra.Commons
 			}
 		}
 
+		public static CscMatrix CsrToCsc(CsrMatrix csr)
+		{
+			int nnz = csr.NumNonZeros;
+			var cscValues = new double[nnz];
+			var cscRowIndices = new int[nnz];
+			var cscColOffsets = new int[csr.NumColumns + 1];
+			CsrToCsc(csr.NumRows, csr.NumColumns, csr.RawRowOffsets, csr.RawColIndices, csr.RawValues, cscColOffsets, cscRowIndices, cscValues);
+
+			return CscMatrix.CreateFromArrays(csr.NumRows, csr.NumColumns, cscValues, cscRowIndices, cscColOffsets, false);
+		}
+
 		/// <summary>
 		/// Copied from 
 		/// https://github.com/scipy/scipy/blob/3b36a574dc657d1ca116f6e230be694f3de31afc/scipy/sparse/sparsetools/csr.h#L376.
@@ -201,60 +212,62 @@ namespace MGroup.LinearAlgebra.Commons
 		///   - compute B = A ^ t for CSR matrix A, CSR matrix B
 		///   - compute B = A ^ t for CSC matrix A, CSC matrix B
 		///   - convert CSC->CSR
-		/// Complexity: Linear.  Specifically O(nnz(A) + max(n_row,n_col))
+		/// Complexity: Linear.  Specifically O(nnz(A) + max(numRows,numColumns))
 		/// </summary>
-		/// <param name="n_row">Number of rows in A.</param>
-		/// <param name="n_col">Number of columns in A.</param>
-		/// <param name="Ap">Row pointers. Size = n_row+1.</param>
-		/// <param name="Aj">Column indices. Size = nnz(A). They are not assumed to be in sorted order.</param>
-		/// <param name="Ax">Non-zero values. Size = nnz(A).</param>
-		/// <param name="Bp">Preallocated ouput argument. Column pointers. Size = n_col+1</param>
-		/// <param name="Bi">Preallocated ouput argument. Row indices. Size = nnz(A). They will be in sorted order.</param>
-		/// <param name="Bx">Preallocated ouput argument. Non-zero values. Size = nnz(A).</param>
-		internal static void CsrToCsc(int n_row, int n_col, int[] Ap, int[] Aj, double[] Ax, int[] Bp, int[] Bi, double[] Bx)
+		/// <param name="numRows">Number of rows in A.</param>
+		/// <param name="numColumns">Number of columns in A.</param>
+		/// <param name="rowOffsetsA">Row pointers. Size = numRows+1.</param>
+		/// <param name="colIndicesA">Column indices. Size = nnz(A). They are not assumed to be in sorted order.</param>
+		/// <param name="valuesA">Non-zero values. Size = nnz(A).</param>
+		/// <param name="colOffsetsB">Preallocated ouput argument. Column pointers. Size = numColumns+1</param>
+		/// <param name="rowIndicesB">Preallocated ouput argument. Row indices. Size = nnz(A). They will be in sorted order.</param>
+		/// <param name="valuesB">Preallocated ouput argument. Non-zero values. Size = nnz(A).</param>
+		public static void CsrToCsc(int numRows, int numColumns, int[] rowOffsetsA, int[] colIndicesA, double[] valuesA, int[] colOffsetsB, int[] rowIndicesB, double[] valuesB)
 		{
-			int nnz = Ap[n_row];
+			int nnz = rowOffsetsA[numRows];
 
-			//compute number of non-zero entries per column of A 
-			//std::fill(Bp, Bp + n_col, 0); //In C# the array is initilized to 0.0 by default
-
+			// Count the number of non-zero entries per column of A
 			for (int n = 0; n < nnz; n++)
 			{
-				Bp[Aj[n]]++;
+				colOffsetsB[colIndicesA[n]]++;
 			}
 
-			//cumsum the nnz per column to get Bp[]
-			for (int col = 0, cumsum = 0; col < n_col; col++)
+			// Find colOffsetsB by accumulating the nnz per column
+			for (int col = 0, cumsum = 0; col < numColumns; col++)
 			{
-				int temp = Bp[col];
-				Bp[col] = cumsum;
+				int temp = colOffsetsB[col];
+				colOffsetsB[col] = cumsum;
 				cumsum += temp;
 			}
-			Bp[n_col] = nnz;
+			colOffsetsB[numColumns] = nnz;
 
-			for (int row = 0; row < n_row; row++)
+			// Find rowIndicesB and valuesB
+			for (int row = 0; row < numRows; row++)
 			{
-				for (int jj = Ap[row]; jj < Ap[row + 1]; jj++)
+				int start = rowOffsetsA[row];
+				int end = rowOffsetsA[row + 1];
+				for (int t = start; t < end; t++)
 				{
-					int col = Aj[jj];
-					int dest = Bp[col];
+					int col = colIndicesA[t];
+					int dest = colOffsetsB[col];
 
-					Bi[dest] = row;
-					Bx[dest] = Ax[jj];
+					rowIndicesB[dest] = row;
+					valuesB[dest] = valuesA[t];
 
-					Bp[col]++;
+					colOffsetsB[col]++; // This will point dest to the next entry of the column, but it changes colOffsetsB
 				}
 			}
 
-			for (int col = 0, last = 0; col <= n_col; col++)
+			// Each entry of colOffsetsB now points to the start of the next column. Shift them back.
+			for (int col = 0, last = 0; col <= numColumns; col++)
 			{
-				int temp = Bp[col];
-				Bp[col] = last;
+				int temp = colOffsetsB[col];
+				colOffsetsB[col] = last;
 				last = temp;
 			}
 		}
 
-		internal static double[] CsrToPackedUpperColMajor(int numCols, double[] values, int[] rowOffsets, int[] colIndices)
+		public static double[] CsrToPackedUpperColMajor(int numCols, double[] values, int[] rowOffsets, int[] colIndices)
 		{
 			var pck = new double[(numCols * (numCols + 1)) / 2];
 			for (int i = 0; i < numCols; ++i)
@@ -274,7 +287,7 @@ namespace MGroup.LinearAlgebra.Commons
 		}
 
 
-		internal static double[,] FullColMajorToArray2D(double[] array1D, int numRows, int numColumns)
+		public static double[,] FullColMajorToArray2D(double[] array1D, int numRows, int numColumns)
 		{
 			double[,] array2D = new double[numRows, numColumns];
 			for (int j = 0; j < numColumns; ++j)
@@ -287,13 +300,77 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
+		public static SymmetricCscMatrix CsrToSymmetricCsc(CsrMatrix csr)
+		{
+			Preconditions.CheckSquare(csr);
+
+			int numRows = csr.NumRows;
+			int numColumns = csr.NumColumns;
+			double[] valuesA = csr.RawValues;
+			int[] colIndicesA = csr.RawColIndices;
+			int[] rowOffsetsA = csr.RawRowOffsets;
+
+			// Count the number of non-zero entries per column of A
+			int[] upperOffsetsA = FindUpperTriangleOffsetsCsr(numRows, rowOffsetsA, colIndicesA);
+			var colOffsetsB = new int[numColumns + 1];
+			for (int row = 0; row < numRows; row++)
+			{
+				int start = upperOffsetsA[row];
+				int end = rowOffsetsA[row + 1];
+				for (int t = start; t < end; t++)
+				{
+					int col = colIndicesA[t];
+					colOffsetsB[col]++;
+				}
+			}
+
+			// Find colOffsetsB by accumulating the nnz of the upper triangle per column
+			int nnzUpper = 0;
+			for (int col = 0; col < numColumns; col++)
+			{
+				int temp = colOffsetsB[col];
+				colOffsetsB[col] = nnzUpper;
+				nnzUpper += temp;
+			}
+			colOffsetsB[numColumns] = nnzUpper;
+
+			// Find rowIndicesB and valuesB
+			var rowIndicesB = new int[nnzUpper];
+			var valuesB = new double[nnzUpper];
+			for (int row = 0; row < numRows; row++)
+			{
+				int start = upperOffsetsA[row];
+				int end = rowOffsetsA[row + 1];
+				for (int t = start; t < end; t++)
+				{
+					int col = colIndicesA[t];
+					int dest = colOffsetsB[col];
+
+					rowIndicesB[dest] = row;
+					valuesB[dest] = valuesA[t];
+
+					colOffsetsB[col]++; // This will point dest to the next entry of the column, but it changes colOffsetsB
+				}
+			}
+
+			// Each entry of colOffsetsB now points to the start of the next column. Shift them back.
+			for (int col = 0, last = 0; col <= numColumns; col++)
+			{
+				int temp = colOffsetsB[col];
+				colOffsetsB[col] = last;
+				last = temp;
+			}
+
+			return SymmetricCscMatrix.CreateFromArrays(numRows, valuesB, rowIndicesB, colOffsetsB, false);
+		}
+
 		/// <summary>
 		/// Extract the lower part only. Both I/O are column major with full storage.
 		/// </summary>
 		/// <param name="full"></param>
 		/// <param name="unitDiagonal"></param>
 		/// <returns></returns>
-		internal static double[] FullColMajorToFullLowerRowMajor(double[] full, bool unitDiagonal)
+		public static double[] FullColMajorToFullLowerRowMajor(double[] full, bool unitDiagonal)
 		{
 			int n = FullLengthToOrder(full.Length);
 			double[] lower = new double[n * n];
@@ -321,7 +398,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <param name="full"></param>
 		/// <param name="unitDiagonal"></param>
 		/// <returns></returns>
-		internal static double[] FullColMajorToFullLowerColMajor(double[] full, bool unitDiagonal)
+		public static double[] FullColMajorToFullLowerColMajor(double[] full, bool unitDiagonal)
 		{
 			int n = FullLengthToOrder(full.Length);
 			double[] lower = new double[n * n];
@@ -349,7 +426,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <param name="full"></param>
 		/// <param name="unitDiagonal"></param>
 		/// <returns></returns>
-		internal static double[] FullColMajorToFullUpperColMajor(double[] full, bool unitDiagonal)
+		public static double[] FullColMajorToFullUpperColMajor(double[] full, bool unitDiagonal)
 		{
 			int n = FullLengthToOrder(full.Length);
 			double[] upper = new double[n * n];
@@ -374,7 +451,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <summary>
 		/// Extract the lower part only. Both I/O are column major with full storage.
 		/// </summary>
-		internal static double[] FullColMajorToPackedLowerColMajor(int order, double[] full)
+		public static double[] FullColMajorToPackedLowerColMajor(int order, double[] full)
 		{
 			double[] packedLower = new double[(order * (order + 1)) / 2];
 			FullColMajorToPackedLowerColMajor(order, full, packedLower, 0);
@@ -384,7 +461,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <summary>
 		/// Extract the lower part only. Both I/O are column major with full storage.
 		/// </summary>
-		internal static void FullColMajorToPackedLowerColMajor(int order, double[] full, double[] packedLower, int offsetLower)
+		public static void FullColMajorToPackedLowerColMajor(int order, double[] full, double[] packedLower, int offsetLower)
 		{
 			int counter = offsetLower; // Simplifies indexing but the outer and inner loops cannot be interchanged
 			for (int j = 0; j < order; ++j)
@@ -400,7 +477,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <summary>
 		/// Extract the upper part only. Both I/O are column major with full storage.
 		/// </summary>
-		internal static double[] FullColMajorToPackedUpperColMajor(int order, double[] full)
+		public static double[] FullColMajorToPackedUpperColMajor(int order, double[] full)
 		{
 			double[] packedUpper = new double[(order * (order + 1)) / 2];
 			FullColMajorToPackedUpperColMajor(order, full, packedUpper, 0);
@@ -410,7 +487,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// <summary>
 		/// Extract the upper part only. Both I/O are column major with full storage.
 		/// </summary>
-		internal static void FullColMajorToPackedUpperColMajor(int order, double[] full, double[] packedUpper, int offsetUpper)
+		public static void FullColMajorToPackedUpperColMajor(int order, double[] full, double[] packedUpper, int offsetUpper)
 		{
 			int counter = offsetUpper; // Simplifies indexing but the outer and inner loops cannot be interchanged
 			for (int j = 0; j < order; ++j)
@@ -423,7 +500,7 @@ namespace MGroup.LinearAlgebra.Commons
 			}
 		}
 
-		internal static double[,] FullRowMajorToArray2D(double[] array1D, int numRows, int numColumns)
+		public static double[,] FullRowMajorToArray2D(double[] array1D, int numRows, int numColumns)
 		{
 			double[,] array2D = new double[numRows, numColumns];
 			for (int i = 0; i < numRows; ++i)
@@ -436,7 +513,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[,] FullLowerColMajorToArray2D(double[] array1D, bool unitDiagonal)
+		public static double[,] FullLowerColMajorToArray2D(double[] array1D, bool unitDiagonal)
 		{
 			int n = FullLengthToOrder(array1D.Length);
 			double[,] array2D = new double[n, n];
@@ -458,7 +535,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[,] FullUpperColMajorToArray2D(double[] array1D, bool unitDiagonal)
+		public static double[,] FullUpperColMajorToArray2D(double[] array1D, bool unitDiagonal)
 		{
 			int n = FullLengthToOrder(array1D.Length);
 			double[,] array2D = new double[n, n];
@@ -480,7 +557,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static CscMatrix GeneralToCsc(IIndexable2D matrix, double zeroEntryTolerance)
+		public static CscMatrix GeneralToCsc(IIndexable2D matrix, double zeroEntryTolerance)
 		{
 			// Unoptimized: 1 pass to find the number of non zero entries, then allocate arrays, then another pass to copy the non zero entries
 			int m = matrix.NumRows;
@@ -511,7 +588,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return CscMatrix.CreateFromArrays(m, n, values, rowIndices, colOffsets, false);
 		}
 
-		internal static CscMatrix GeneralToCscSubmatrix(IIndexable2D matrix, int[] rowsToKeep, int[] colsToKeep,
+		public static CscMatrix GeneralToCscSubmatrix(IIndexable2D matrix, int[] rowsToKeep, int[] colsToKeep,
 			double zeroEntryTolerance)
 		{
 			int m = rowsToKeep.Length;
@@ -534,7 +611,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return dok.BuildCscMatrix(true);
 		}
 
-		internal static CsrMatrix GeneralToCsr(IIndexable2D matrix, double zeroEntryTolerance)
+		public static CsrMatrix GeneralToCsr(IIndexable2D matrix, double zeroEntryTolerance)
 		{
 			// Unoptimized: 1 pass to find the number of non zero entries, then allocate arrays, then another pass to copy the non zero entries
 			int m = matrix.NumRows;
@@ -565,7 +642,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return CsrMatrix.CreateFromArrays(m, n, values, colIndices, rowOffsets, false);
 		}
 
-		internal static CsrMatrix GeneralToCsrSubmatrix(IIndexable2D matrix, int[] rowsToKeep, int[] colsToKeep,
+		public static CsrMatrix GeneralToCsrSubmatrix(IIndexable2D matrix, int[] rowsToKeep, int[] colsToKeep,
 			double zeroEntryTolerance)
 		{
 			int m = rowsToKeep.Length;
@@ -588,7 +665,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return dok.BuildCsrMatrix(true);
 		}
 
-		internal static double[,] PackedLowerColMajorToArray2D(double[] array1D)
+		public static double[,] PackedLowerColMajorToArray2D(double[] array1D)
 		{
 			int n = PackedLengthToOrder(array1D.Length);
 			double[,] array2D = new double[n, n];
@@ -604,7 +681,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[,] PackedLowerRowMajorToArray2D(double[] array1D)
+		public static double[,] PackedLowerRowMajorToArray2D(double[] array1D)
 		{
 			int n = PackedLengthToOrder(array1D.Length);
 			double[,] array2D = new double[n, n];
@@ -620,7 +697,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[,] PackedUpperColMajorToArray2D(double[] array1D, int order = 0)
+		public static double[,] PackedUpperColMajorToArray2D(double[] array1D, int order = 0)
 		{
 			int n = (order == 0) ? PackedLengthToOrder(array1D.Length) : order;
 			double[,] array2D = new double[n, n];
@@ -636,7 +713,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[,] PackedUpperColMajorToArray2DSymm(double[] packed, int order = 0)
+		public static double[,] PackedUpperColMajorToArray2DSymm(double[] packed, int order = 0)
 		{
 			int n = (order == 0) ? PackedLengthToOrder(packed.Length) : order;
 			double[,] array2D = new double[n, n];
@@ -656,7 +733,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[] PackedUpperColMajorToFullColMajor(double[] packed, int order = 0)
+		public static double[] PackedUpperColMajorToFullColMajor(double[] packed, int order = 0)
 		{
 			int n = (order == 0) ? PackedLengthToOrder(packed.Length) : order;
 			double[] full = new double[n * n];
@@ -680,7 +757,7 @@ namespace MGroup.LinearAlgebra.Commons
 		///     value is provided, these will not be checked. If no value is provided, the order will be calculated from 
 		///     <see cref="packed"/> instead.</param>
 		/// <returns></returns>
-		internal static double[] PackedUpperColMajorToFullSymmColMajor(double[] packed, int order = 0)
+		public static double[] PackedUpperColMajorToFullSymmColMajor(double[] packed, int order = 0)
 		{
 			int n = (order == 0) ? PackedLengthToOrder(packed.Length) : order;
 			double[] full = new double[n * n];
@@ -700,7 +777,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return full;
 		}
 
-		internal static double[,] PackedUpperRowMajorToArray2D(double[] array1D)
+		public static double[,] PackedUpperRowMajorToArray2D(double[] array1D)
 		{
 			int n = PackedLengthToOrder(array1D.Length);
 			double[,] array2D = new double[n, n];
@@ -716,7 +793,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return array2D;
 		}
 
-		internal static double[] PackedUpperRowMajorPackedUpperColMajor(int order, double[] rowMajor)
+		public static double[] PackedUpperRowMajorPackedUpperColMajor(int order, double[] rowMajor)
 		{
 			int n = order;
 			int numStored = rowMajor.Length;
@@ -731,7 +808,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return colMajor;
 		}
 
-		internal static double[] PackedLowerRowMajorToFullColMajor(double[] packed, int order = 0)
+		public static double[] PackedLowerRowMajorToFullColMajor(double[] packed, int order = 0)
 		{
 			int n = (order == 0) ? PackedLengthToOrder(packed.Length) : order;
 			double[] full = new double[n * n];
@@ -746,7 +823,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return full;
 		}
 
-		internal static int FullLengthToOrder(int length)
+		public static int FullLengthToOrder(int length)
 		{
 			// length = n^2 => n = sqrt(length)
 			double n = Math.Sqrt(length);
@@ -758,7 +835,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return order;
 		}
 
-		internal static int PackedLengthToOrder(int length)
+		public static int PackedLengthToOrder(int length)
 		{
 			// length = n*(n+1)/2 => n = ( -1+sqrt(1+8*length) )/2
 			double n = (-1.0 + Math.Sqrt(1 + 8 * length)) / 2;
@@ -771,24 +848,24 @@ namespace MGroup.LinearAlgebra.Commons
 		}
 
 
-		internal static double[] RectColMajorToPackedLowerColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToPackedLowerColMajor(int numRows, int numCols, double[] rect)
 		{
 			throw new NotImplementedException();
 		}
 
-		internal static double[] RectColMajorToPackedUpperColMajor(int numRows, int numCols, double[] rect)
-		{
-			throw new NotImplementedException();
-
-		}
-
-		internal static double[] RectColMajorToSquareFullLowerColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToPackedUpperColMajor(int numRows, int numCols, double[] rect)
 		{
 			throw new NotImplementedException();
 
 		}
 
-		internal static double[] RectColMajorToSquareFullUpperColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToSquareFullLowerColMajor(int numRows, int numCols, double[] rect)
+		{
+			throw new NotImplementedException();
+
+		}
+
+		public static double[] RectColMajorToSquareFullUpperColMajor(int numRows, int numCols, double[] rect)
 		{
 			throw new NotImplementedException();
 
@@ -800,7 +877,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// </summary>
 		/// <param name="rect"></param>
 		/// <returns></returns>
-		internal static double[] RectColMajorToRectLowerColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToRectLowerColMajor(int numRows, int numCols, double[] rect)
 		{
 			if (numRows > numCols) throw new NotImplementedException("For now: numRows <= numCols");
 			double[] lower = new double[rect.Length];
@@ -820,7 +897,7 @@ namespace MGroup.LinearAlgebra.Commons
 		/// </summary>
 		/// <param name="rect"></param>
 		/// <returns></returns>
-		internal static double[] RectColMajorToRectUpperColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToRectUpperColMajor(int numRows, int numCols, double[] rect)
 		{
 			if (numCols > numRows) throw new NotImplementedException("For now: numRows >= numCols");
 			double[] upper = new double[rect.Length];
@@ -835,7 +912,7 @@ namespace MGroup.LinearAlgebra.Commons
 			return upper;
 		}
 
-		internal static double[] RectColMajorToSquarePackedUpperColMajor(int numRows, int numCols, double[] rect)
+		public static double[] RectColMajorToSquarePackedUpperColMajor(int numRows, int numCols, double[] rect)
 		{
 			if (numCols > numRows) throw new NotImplementedException("For now: numRows >= numCols");
 			double[] upper = new double[(numCols * (numCols + 1)) / 2];
@@ -877,6 +954,24 @@ namespace MGroup.LinearAlgebra.Commons
 			}
 
 			return nnz;
+		}
+
+		private static int[] FindUpperTriangleOffsetsCsr(int numRows, int[] rowOffsets, int[] colIndices)
+		{
+			var upperOffsets = new int[numRows];
+			for (int row = 0; row < numRows; row++)
+			{
+				for (int k = rowOffsets[row]; k < rowOffsets[row + 1]; k++)
+				{
+					int col = colIndices[k];
+					if (col >= row)
+					{
+						upperOffsets[row] = k;
+						break;
+					}
+				}
+			}
+			return upperOffsets;
 		}
 	}
 }

@@ -1,17 +1,18 @@
-//TODO: sorting the Dictionaries with Linq seems to take a lot of time.
 namespace MGroup.LinearAlgebra.Matrices.Builders
 {
+	using System;
 	using System.Collections.Generic;
 	using System.Diagnostics;
 	using System.Linq;
+	using System.Text;
 
 	using MGroup.LinearAlgebra.Commons;
 	using MGroup.LinearAlgebra.Exceptions;
-	using MGroup.LinearAlgebra.Output.Formatting;
 	using MGroup.LinearAlgebra.Implementations;
+	using MGroup.LinearAlgebra.Matrices;
+	using MGroup.LinearAlgebra.Matrices.Builders;
+	using MGroup.LinearAlgebra.Output.Formatting;
 	using MGroup.LinearAlgebra.Vectors;
-
-	using static MGroup.LinearAlgebra.LibrarySettings;
 
 	/// <summary>
 	/// Use this class for building large sparse matrices, e.g. <see cref="CsrMatrix"/>, not for operations. Convert to other 
@@ -29,19 +30,12 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		private DokRowMajor(int numRows, int numCols, Dictionary<int, double>[] rows)
 		{
 			this.rows = rows;
-			this.NumRows = numRows;
-			this.NumColumns = numCols;
+			NumRows = numRows;
+			NumColumns = numCols;
 		}
 
-		/// <summary>
-		/// See <see cref="IIndexable2D.MatrixSymmetry"/>.
-		/// </summary>
 		public MatrixSymmetry MatrixSymmetry { get; set; }
 
-		/// <summary>
-		/// See <see cref="IIndexable2D.MatrixSymmetry"/>.
-		/// </summary>
-		MatrixSymmetry IIndexable2D.MatrixSymmetry => this.MatrixSymmetry;
 		/// <summary>
 		/// The number of columns of the matrix.
 		/// </summary>
@@ -65,11 +59,13 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		{
 			get
 			{
-				if (rows[rowIdx].TryGetValue(colIdx, out double val)) return val;
+				Preconditions.CheckIndices(this, rowIdx, colIdx);
+				if (rows[rowIdx].TryGetValue(colIdx, out var val)) return val;
 				else return 0.0;
 			}
 			set //not thread safe
 			{
+				Preconditions.CheckIndices(this, rowIdx, colIdx);
 				rows[rowIdx][colIdx] = value;
 			}
 		}
@@ -83,7 +79,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		public static DokRowMajor CreateEmpty(int numRows, int numCols)
 		{
 			var rows = new Dictionary<int, double>[numRows];
-			for (int i = 0; i < numRows; ++i) rows[i] = new Dictionary<int, double>(); //Initial capacity may be optimized.
+			for (var i = 0; i < numRows; ++i) rows[i] = new Dictionary<int, double>(); //Initial capacity may be optimized.
 			return new DokRowMajor(numRows, numCols, rows);
 		}
 
@@ -95,7 +91,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		public static DokRowMajor CreateIdentity(int order)
 		{
 			var rows = new Dictionary<int, double>[order];
-			for (int j = 0; j < order; ++j)
+			for (var j = 0; j < order; ++j)
 			{
 				var idenityRow = new Dictionary<int, double>(); //Initial capacity may be optimized.
 				idenityRow[j] = 1.0;
@@ -123,7 +119,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		public static DokRowMajor CreateFromSparsePattern(int numRows, int numColumns,
 			IEnumerable<(int row, int col, double value)> nonZeroEntries)
 		{
-			DokRowMajor dok = CreateEmpty(numRows, numColumns);
+			var dok = CreateEmpty(numRows, numColumns);
 			foreach (var (row, col, val) in nonZeroEntries) dok.rows[row].Add(col, val);
 			return dok;
 		}
@@ -133,7 +129,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// </summary>
 		public void AddToEntry(int rowIdx, int colIdx, double value)
 		{
-			if (rows[rowIdx].TryGetValue(colIdx, out double oldValue))
+			if (rows[rowIdx].TryGetValue(colIdx, out var oldValue))
 			{
 				rows[rowIdx][colIdx] = value + oldValue;
 			}
@@ -150,16 +146,16 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		{
 			foreach (var rowPair in subRowsToGlobalRows)
 			{
-				int subRow = rowPair.Key;
-				int globalRow = rowPair.Value;
+				var subRow = rowPair.Key;
+				var globalRow = rowPair.Value;
 				//Debug.Assert((globalRow >= 0) && (globalRow < NumRows));
 				foreach (var colPair in subColsToGlobalCols)
 				{
-					int subCol = colPair.Key;
-					int globalCol = colPair.Value;
+					var subCol = colPair.Key;
+					var globalCol = colPair.Value;
 					//Debug.Assert((globalCol >= 0) && (globalCol < NumColumns));
-					double subValue = subMatrix[subRow, subCol];
-					if (rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue))
+					var subValue = subMatrix[subRow, subCol];
+					if (rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue))
 					{
 						rows[globalRow][globalCol] = subValue + oldGlobalValue;
 					}
@@ -174,25 +170,25 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		public void AddSubmatrix(IIndexable2D subMatrix, int[] subMatrixRows, int[] globalMatrixRows,
 			int[] subMatrixCols, int[] globalMatrixCols)
 		{
-			int numRows = subMatrixRows.Length;
-			int numCols = subMatrixCols.Length;
+			var numRows = subMatrixRows.Length;
+			var numCols = subMatrixCols.Length;
 			Debug.Assert(numRows == globalMatrixRows.Length);
 			Debug.Assert(numCols == globalMatrixCols.Length);
 
-			for (int i = 0; i < numRows; ++i)
+			for (var i = 0; i < numRows; ++i)
 			{
-				int subRow = subMatrixRows[i];
-				int globalRow = globalMatrixRows[i];
-				Debug.Assert((globalRow >= 0) && (globalRow < NumRows));
+				var subRow = subMatrixRows[i];
+				var globalRow = globalMatrixRows[i];
+				Debug.Assert(globalRow >= 0 && globalRow < NumRows);
 
-				for (int j = 0; j < numCols; ++j)
+				for (var j = 0; j < numCols; ++j)
 				{
-					int subCol = subMatrixCols[j];
-					int globalCol = globalMatrixCols[j];
-					Debug.Assert((globalCol >= 0) && (globalCol < NumColumns));
+					var subCol = subMatrixCols[j];
+					var globalCol = globalMatrixCols[j];
+					Debug.Assert(globalCol >= 0 && globalCol < NumColumns);
 
-					double subVal = subMatrix[subRow, subCol];
-					rows[globalRow].TryGetValue(globalCol, out double oldGlobalVal); // default value = 0.0, if the entry is new
+					var subVal = subMatrix[subRow, subCol];
+					rows[globalRow].TryGetValue(globalCol, out var oldGlobalVal); // default value = 0.0, if the entry is new
 					rows[globalRow][globalCol] = subVal + oldGlobalVal;
 				}
 			}
@@ -205,25 +201,25 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		{
 			foreach (var rowPair in subIndicesToGlobalIndices)
 			{
-				int subRow = rowPair.Key;
-				int globalRow = rowPair.Value;
+				var subRow = rowPair.Key;
+				var globalRow = rowPair.Value;
 				foreach (var colPair in subIndicesToGlobalIndices)
 				{
-					int subCol = colPair.Key;
-					int globalCol = colPair.Value;
+					var subCol = colPair.Key;
+					var globalCol = colPair.Value;
 
 					if (globalCol > globalRow)
 					{
-						double subValue = subMatrix[subRow, subCol];
-						rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue); // default value = 0.0
-						double newGlobalValue = oldGlobalValue + subValue;
+						var subValue = subMatrix[subRow, subCol];
+						rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue); // default value = 0.0
+						var newGlobalValue = oldGlobalValue + subValue;
 						rows[globalRow][globalCol] = newGlobalValue;
 						rows[globalCol][globalRow] = newGlobalValue;
 					}
 					else if (globalCol == globalRow)
 					{
-						double subValue = subMatrix[subRow, subCol];
-						rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue); // default value = 0.0
+						var subValue = subMatrix[subRow, subCol];
+						rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue); // default value = 0.0
 						rows[globalRow][globalCol] = oldGlobalValue + subValue;
 					}
 				}
@@ -238,28 +234,28 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 			Debug.Assert(subMatrix.NumRows == subMatrix.NumColumns);
 			Debug.Assert(globalIndices.Length == subMatrixIndices.Length);
 
-			int numRelevantRows = subMatrixIndices.Length;
-			for (int i = 0; i < numRelevantRows; ++i)
+			var numRelevantRows = subMatrixIndices.Length;
+			for (var i = 0; i < numRelevantRows; ++i)
 			{
-				int subRow = subMatrixIndices[i];
-				int globalRow = globalIndices[i];
-				for (int j = 0; j < numRelevantRows; ++j)
+				var subRow = subMatrixIndices[i];
+				var globalRow = globalIndices[i];
+				for (var j = 0; j < numRelevantRows; ++j)
 				{
-					int subCol = subMatrixIndices[j];
-					int globalCol = globalIndices[j];
+					var subCol = subMatrixIndices[j];
+					var globalCol = globalIndices[j];
 
 					if (globalCol > globalRow)
 					{
-						double subValue = subMatrix[subRow, subCol];
-						rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue); // default value = 0.0
-						double newGlobalValue = oldGlobalValue + subValue;
+						var subValue = subMatrix[subRow, subCol];
+						rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue); // default value = 0.0
+						var newGlobalValue = oldGlobalValue + subValue;
 						rows[globalRow][globalCol] = newGlobalValue;
 						rows[globalCol][globalRow] = newGlobalValue;
 					}
 					else if (globalCol == globalRow)
 					{
-						double subValue = subMatrix[subRow, subCol];
-						rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue); // default value = 0.0
+						var subValue = subMatrix[subRow, subCol];
+						rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue); // default value = 0.0
 						rows[globalRow][globalCol] = oldGlobalValue + subValue;
 					}
 				}
@@ -277,9 +273,9 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// <exception cref="EmptyMatrixBuilderException">Thrown if no non-zero entries have been defined yet.</exception>
 		public (double[] values, int[] colIndices, int[] rowOffsets) BuildCsrArrays(bool sortColsOfEachCol)
 		{
-			int[] rowOffsets = new int[NumRows + 1];
-			int nnz = 0;
-			for (int i = 0; i < NumRows; ++i)
+			var rowOffsets = new int[NumRows + 1];
+			var nnz = 0;
+			for (var i = 0; i < NumRows; ++i)
 			{
 				rowOffsets[i] = nnz;
 				nnz += rows[i].Count;
@@ -287,10 +283,10 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 			if (nnz == 0) throw new EmptyMatrixBuilderException("Cannot build CSR arrays from a DOK with nnz = 0.");
 			rowOffsets[NumRows] = nnz; //The last CSR entry is nnz.
 
-			int[] colIndices = new int[nnz];
-			double[] values = new double[nnz];
-			int counter = 0;
-			for (int i = 0; i < NumRows; ++i)
+			var colIndices = new int[nnz];
+			var values = new double[nnz];
+			var counter = 0;
+			for (var i = 0; i < NumRows; ++i)
 			{
 				if (sortColsOfEachCol)
 				{
@@ -326,7 +322,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// <exception cref="EmptyMatrixBuilderException">Thrown if no non-zero entries have been defined yet.</exception>
 		public CsrMatrix BuildCsrMatrix(bool sortColsOfEachRow)
 		{
-			(double[] values, int[] colIndices, int[] rowOffsets) = BuildCsrArrays(sortColsOfEachRow);
+			(var values, var colIndices, var rowOffsets) = BuildCsrArrays(sortColsOfEachRow);
 			return CsrMatrix.CreateFromArrays(NumRows, NumColumns, values, colIndices, rowOffsets, false);
 		}
 
@@ -341,9 +337,45 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// </summary>
 		public int CountNonZeros()
 		{
-			int count = 0;
-			for (int j = 0; j < NumColumns; ++j) count += rows[j].Count;
+			var count = 0;
+			for (var i = 0; i < NumRows; ++i) count += rows[i].Count;
 			return count;
+		}
+
+		/// <summary>
+		/// Removes all entries Aij with |Aij| &lt;= <paramref name="tolerance"/>. Diagonal entries will be retained.
+		/// </summary>
+		/// <param name="tolerance">Must be positive or 0.</param>
+		/// <param name="canDropDiagonalEntries">
+		/// If false, entries that would fall bellow <paramref name="tolerance"/> will not be dropped.
+		/// </param>
+		public void DropEntriesBelowMagnitude(double tolerance, bool canDropDiagonalEntries)
+		{
+			if (tolerance < 0) throw new ArgumentException("Tolerance must be positive or 0");
+
+			var colsToDrop = new List<int>();
+			for (int row = 0; row < NumRows; row++)
+			{
+				colsToDrop.Clear();
+				Dictionary<int, double> wholeRow = rows[row];
+				foreach (var entry in wholeRow)
+				{
+					double abs = Math.Abs(entry.Value);
+					if (abs <= tolerance)
+					{
+						int col = entry.Key;
+						if (canDropDiagonalEntries || (col != row))
+						{
+							colsToDrop.Add(entry.Key);
+						}
+					}
+				}
+
+				foreach (int col in colsToDrop)
+				{
+					wholeRow.Remove(col);
+				}
+			}
 		}
 
 		/// <summary>
@@ -351,12 +383,20 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// </summary>
 		public IEnumerable<(int row, int col, double value)> EnumerateNonZeros()
 		{
-			for (int i = 0; i < NumRows; ++i)
+			for (var i = 0; i < NumRows; ++i)
 			{
 				foreach (var colVal in rows[i])
 				{
 					yield return (i, colVal.Key, colVal.Value);
 				}
+			}
+		}
+
+		public IEnumerable<(int col, double value)> EnumerateNonZerosOfRow(int rowIdx)
+		{
+			foreach (var colVal in rows[rowIdx])
+			{
+				yield return (colVal.Key, colVal.Value);
 			}
 		}
 
@@ -375,7 +415,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// <exception cref="NonMatchingDimensionsException">Thrown if the matrix is not square.</exception>
 		public (Vector diagonal, int firstZeroIdx) GetDiagonal()
 		{
-			(double[] diagonal, int firstZeroIdx) = GetDiagonalAsArray();
+			(var diagonal, var firstZeroIdx) = GetDiagonalAsArray();
 			return (Vector.CreateFromArray(diagonal, false), firstZeroIdx);
 		}
 
@@ -387,11 +427,11 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		public (double[] diagonal, int firstZeroIdx) GetDiagonalAsArray() //TODO: the -1 sentinel value should be a constant somewhere
 		{
 			Preconditions.CheckSquare(this);
-			double[] diag = new double[NumRows];
-			int firstZeroIdx = -1;
-			for (int i = 0; i < NumRows; ++i)
+			var diag = new double[NumRows];
+			var firstZeroIdx = -1;
+			for (var i = 0; i < NumRows; ++i)
 			{
-				bool isStored = rows[i].TryGetValue(i, out double val);
+				var isStored = rows[i].TryGetValue(i, out var val);
 				if (isStored) diag[i] = val;
 				else
 				{
@@ -407,7 +447,7 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		/// </summary>
 		public SparseFormat GetSparseFormat()
 		{
-			(double[] values, int[] colIndices, int[] rowOffsets) = BuildCsrArrays(false);
+			(var values, var colIndices, var rowOffsets) = BuildCsrArrays(false);
 			var format = new SparseFormat();
 			format.RawValuesTitle = "Values";
 			format.RawValuesArray = values;
@@ -416,45 +456,181 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 			return format;
 		}
 
-
 		public DokRowMajor GetSubmatrix(int[] rowsToKeep, int[] colsToKeep)
 		{
-			var oldToNewRows = new Dictionary<int, int>();
-			for (int i = 0; i < rowsToKeep.Length; ++i)
+			int numRowsResult = rowsToKeep.Length;
+			int numColsResult = colsToKeep.Length;
+			var oldToNewCols = new int[NumColumns];
+			Array.Fill(oldToNewCols, -1);
+			for (int j = 0; j < numColsResult; j++)
 			{
-				oldToNewRows[rowsToKeep[i]] = i;
+				int J = colsToKeep[j];
+				oldToNewCols[J] = j;
 			}
 
-			var oldToNewCols = new Dictionary<int, int>();
-			for (int j = 0; j < colsToKeep.Length; ++j)
+			DokRowMajor result = CreateEmpty(numRowsResult, numColsResult);
+			for (int i = 0; i < rowsToKeep.Length; i++)
 			{
-				oldToNewCols[colsToKeep[j]] = j;
-			}
-
-			var result = CreateEmpty(rowsToKeep.Length, colsToKeep.Length);
-			for (int I = 0; I < this.NumRows; ++I) // Traverse the existing DOK matrix and copy only the requested entries
-			{
-				bool keepRow = oldToNewRows.TryGetValue(I, out int i);
-				if (!keepRow)
-				{
-					continue;
-				}
-
+				int I = rowsToKeep[i];
+				Dictionary<int, double> resultRows = result.rows[i];
 				foreach (var colValPair in this.rows[I])
 				{
 					int J = colValPair.Key;
-					bool keepCol = oldToNewCols.TryGetValue(J, out int j);
-					if (!keepCol)
+					int j = oldToNewCols[J];
+					if (j >= 0)
 					{
-						continue;
+						double val = colValPair.Value;
+						resultRows[j] = val;
 					}
-
-					double val = colValPair.Value;
-					result[i, j] = val;
 				}
 			}
 
 			return result;
+		}
+
+		//TODO: Diff this with the existing one. I made changes elsewhere
+		public DokRowMajor KroneckerProduct(DokRowMajor other)
+		{
+			var mA = NumRows;
+			var nA = NumColumns;
+			var mB = other.NumRows;
+			var nB = other.NumColumns;
+			var mC = mA * mB;
+			var nC = nA * nB;
+
+			// Preallocate data structures for the resulting matrix
+			var resultRows = new Dictionary<int, double>[mC];
+			var nnzRowB = new int[mB];
+			for (var iB = 0; iB < mB; iB++)
+			{
+				nnzRowB[iB] = other.rows[iB].Count;
+			}
+
+			for (var iA = 0; iA < mA; iA++)
+			{
+				var rowOffset = iA * mB;
+				var nnzRowA = rows[iA].Count;
+				for (var iB = 0; iB < mB; iB++)
+				{
+					var iC = rowOffset + iB;
+					var nnzRowC = nnzRowA * nnzRowB[iB];
+					resultRows[iC] = new Dictionary<int, double>(nnzRowC);
+				}
+			}
+
+			// Perform the tensor product
+			for (var iA = 0; iA < mA; iA++)
+			{
+				var rowA = rows[iA];
+				var rowOffset = iA * mB;
+				foreach ((var jA, var a) in rowA)
+				{
+					var colOffset = jA * nB;
+					for (var iB = 0; iB < mB; iB++)
+					{
+						var rowB = other.rows[iB];
+						var iC = rowOffset + iB;
+						foreach ((var jB, var b) in rowB)
+						{
+							var jC = colOffset + jB;
+							resultRows[iC].Add(jC, a * b);
+						}
+					}
+				}
+			}
+
+			return new DokRowMajor(mC, nC, resultRows);
+		}
+
+		public DokRowMajor KroneckerProductIdentityTimesThis(int identityMatrixOrder)
+		{
+			if (identityMatrixOrder < 1)
+			{
+				throw new ArgumentOutOfRangeException(nameof(identityMatrixOrder), "The identity matrix order must be 1 or greater");
+			}
+
+			var mA = identityMatrixOrder;
+			var mB = NumRows;
+			var nB = NumColumns;
+			var mC = mA * mB;
+			var nC = mA * nB;
+			var resultRows = new Dictionary<int, double>[mC];
+
+			// Optimized case: first block can just be copied
+			for (var iB = 0; iB < mB; iB++)
+			{
+				var rowB = rows[iB];
+				var rowC = new Dictionary<int, double>(rowB);
+				resultRows[iB] = rowC;
+			}
+
+			for (var iA = 1; iA < mA; iA++)
+			{
+				// Copy the original DOK to this block
+				var rowOffset = iA * mB;
+				var colOffset = iA * nB;
+				for (var iB = 0; iB < mB; iB++)
+				{
+					var rowB = rows[iB];
+					var rowC = new Dictionary<int, double>(rowB.Count);
+					foreach ((var jB, var b) in rowB)
+					{
+						var jC = colOffset + jB;
+						rowC.Add(jC, b);
+					}
+
+					var iC = rowOffset + iB;
+					resultRows[iC] = rowC;
+				}
+			}
+
+			return new DokRowMajor(mC, nC, resultRows);
+		}
+
+		public DokRowMajor KroneckerProductThisTimesIdentity(int identityMatrixOrder)
+		{
+			if (identityMatrixOrder < 1)
+			{
+				throw new ArgumentOutOfRangeException(nameof(identityMatrixOrder), "The identity matrix order must be 1 or greater");
+			}
+
+			var mA = NumRows;
+			var nA = NumColumns;
+			var mB = identityMatrixOrder;
+			var mC = mA * mB;
+			var nC = nA * mB;
+
+			// Preallocate data structures for the resulting matrix
+			var resultRows = new Dictionary<int, double>[mC];
+			for (var iA = 0; iA < mA; iA++)
+			{
+				var rowOffset = iA * mB;
+				var nnzRowA = rows[iA].Count;
+				for (var iB = 0; iB < mB; iB++)
+				{
+					var iC = rowOffset + iB;
+					resultRows[iC] = new Dictionary<int, double>(nnzRowA);
+				}
+			}
+
+			// Perform the tensor product
+			for (var iA = 0; iA < mA; iA++)
+			{
+				var rowA = rows[iA];
+				var rowOffset = iA * mB;
+				foreach ((var jA, var a) in rowA)
+				{
+					var colOffset = jA * mB;
+					for (var iB = 0; iB < mB; iB++)
+					{
+						var iC = rowOffset + iB;
+						var jC = colOffset + iB; // jB=iB
+						resultRows[iC].Add(jC, a); // a*b = a*1
+					}
+				}
+			}
+
+			return new DokRowMajor(mC, nC, resultRows);
 		}
 
 		/// <summary>
@@ -475,15 +651,61 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 			if (!avoidBuilding) return BuildCsrMatrix(false).Multiply(vector);
 
 			Preconditions.CheckMultiplicationDimensions(NumColumns, vector.Length);
-			var result = new double[this.NumRows];
-			for (int i = 0; i < NumRows; ++i)
+			var result = new double[NumRows];
+			for (var i = 0; i < NumRows; ++i)
 			{
-				double dot = 0.0;
+				var dot = 0.0;
 				foreach (var colValPair in rows[i]) dot += colValPair.Value * vector[colValPair.Key];
 				result[i] = dot;
 			}
 			return Vector.CreateFromArray(result, false);
 		}
+
+		public double ReduceMaxAbs()
+		{
+			double max = -1;
+			foreach (Dictionary<int, double> wholeRow in rows)
+			{
+				foreach (double val in wholeRow.Values)
+				{
+					double abs = Math.Abs(val);
+					if (abs > max) max = abs;
+				}
+			}
+			return max;
+		}
+
+		public void ScaleIntoThis(double scalar)
+		{
+			for (var i = 0; i < NumRows; i++)
+			{
+				var wholeRow = rows[i];
+				foreach (var colValPair in wholeRow)
+				{
+					var j = colValPair.Key;
+					wholeRow[j] *= scalar;
+				}
+			}
+		}
+
+		public DokRowMajor Transpose()
+		{
+			var result = CreateEmpty(NumColumns, NumRows); //TODO: Preallocate the dictionaries
+			for (var i = 0; i < NumRows; i++)
+			{
+				foreach (var colValPair in rows[i])
+				{
+					var j = colValPair.Key;
+					var val = colValPair.Value;
+					result.rows[j][i] = val;
+				}
+			}
+
+			return result;
+		}
+
+		public DokRowMajor_SubmatrixView ViewSubmatrix(int[] rowsToKeep)
+			=> new DokRowMajor_SubmatrixView(rows, rowsToKeep, NumColumns);
 
 		/// <summary>
 		/// Use this method if 1) both the global DOK and the element matrix are symmetric and 2) the rows and columns correspond
@@ -499,27 +721,27 @@ namespace MGroup.LinearAlgebra.Matrices.Builders
 		///     pairs of (elementDofs[i], elementDofs[j]) will be added to (globalDofs[i], globalDofs[j]).</param>
 		private void AddSubmatrixSymmetricOLD(IIndexable2D subMatrix, int[] subDofs, int[] globalDofs) //TODO: this should be reworked
 		{
-			int n = subDofs.Length;
-			for (int i = 0; i < n; ++i)
+			var n = subDofs.Length;
+			for (var i = 0; i < n; ++i)
 			{
-				int subRow = subDofs[i];
-				int globalRow = globalDofs[i];
+				var subRow = subDofs[i];
+				var globalRow = globalDofs[i];
 
 				//Diagonal entry
-				if (rows[globalRow].TryGetValue(globalRow, out double oldGlobalDiagValue))
+				if (rows[globalRow].TryGetValue(globalRow, out var oldGlobalDiagValue))
 				{
 					rows[globalRow][globalRow] = subMatrix[subRow, subRow] + oldGlobalDiagValue;
 				}
 				else rows[globalRow][globalRow] = subMatrix[subRow, subRow];
 
 				//Non diagonal entries
-				for (int j = 0; j < i; ++j)
+				for (var j = 0; j < i; ++j)
 				{
-					int subCol = subDofs[j];
-					int globalCol = globalDofs[j];
-					double newGlobalValue = subMatrix[subRow, subRow];
+					var subCol = subDofs[j];
+					var globalCol = globalDofs[j];
+					var newGlobalValue = subMatrix[subRow, subRow];
 					// Only check the lower triangle. If the DOK matrix is not symmetric, this will cause errors
-					if (rows[globalRow].TryGetValue(globalCol, out double oldGlobalValue))
+					if (rows[globalRow].TryGetValue(globalCol, out var oldGlobalValue))
 					{
 						newGlobalValue += oldGlobalValue;
 					}

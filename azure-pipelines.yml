@@ -12,7 +12,7 @@ pr:
     - develop
 
 pool:
-  vmImage: 'windows-2022'
+  vmImage: 'windows-2025'
 
 variables:
   buildPlatform: 'Any CPU'
@@ -48,6 +48,7 @@ steps:
 - task: SonarCloudPrepare@3
   condition: and(ne(variables['Build.Reason'], 'PullRequest'), eq(variables['enableSonarCloud'], 'true'))
   displayName: "Prepares SonarCloud analysis"
+  continueOnError: true
   inputs:
     SonarCloud: 'SonarCloud'
     organization: 'mgroupntua'

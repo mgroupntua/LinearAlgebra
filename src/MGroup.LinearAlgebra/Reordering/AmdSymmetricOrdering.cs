@@ -29,25 +29,17 @@ namespace MGroup.LinearAlgebra.Reordering
 			}
 		}
 
-		/// <inheritdoc/>
-		/// <remarks>
-		/// The returned permutation is always new-to-old when using AMD, namely reordered[i] = original[permutation[i]].
-		/// </remarks>
-		public (int[] permutation, bool oldToNew) FindPermutation(SparsityPatternSymmetric pattern)
+		public Permutation FindPermutation(SparsityPatternSymmetric pattern)
 		{
 			(int[] rowIndices, int[] colOffsets) = pattern.BuildSymmetricCSCArrays(sortRowsOfEachCol: true);
-			(int[] permutation, _) = provider.Reordering.AmdSymmetric(pattern.Order, rowIndices, colOffsets);
-			return (permutation, false);
+			return FindPermutation(pattern.Order, rowIndices, colOffsets);
 		}
 
-		/// <inheritdoc/>
-		/// <remarks>
-		/// The returned permutation is always new-to-old when using AMD, namely reordered[i] = original[permutation[i]].
-		/// </remarks>
-		public (int[] permutation, bool oldToNew) FindPermutation(int order, int[] cscRowIndices, int[] cscColOffsets)
+		public Permutation FindPermutation(int order, int[] cscRowIndices, int[] cscColOffsets)
 		{
-			(int[] permutation, _) = provider.Reordering.AmdSymmetric(order, cscRowIndices, cscColOffsets);
-			return (permutation, false);
+			(int[] permArray, _) = provider.Reordering.AmdSymmetric(order, cscRowIndices, cscColOffsets);
+			var permutation = Permutation.CreateWithInversePermutation(permArray); // AMD returns the inverse permutation array
+			return permutation;
 		}
 
 		/// <summary>
@@ -58,15 +50,16 @@ namespace MGroup.LinearAlgebra.Reordering
 		/// </remarks>
 		/// <param name="dok">The symmetric sparse matrix in DOK format.</param>
 		/// <returns>
-		/// permutation: An array containing the fill reducing permutation.
+		/// permutation: The permutation array(s) encapsulated inside a <see cref="Permutation"/> object.
 		/// stats: Measuments taken during the execution of the reordering algorithm.
 		/// </returns>
-		public (int[] permutation, bool oldToNew, ReorderingStatistics stats) FindPermutation(DokSymmetric dok)
+		public (Permutation permutation, ReorderingStatistics stats) FindPermutation(DokSymmetric dok)
 		{
 			(double[] values, int[] rowIndices, int[] colOffsets) = dok.BuildSymmetricCscArrays(true);
-			(int[] permutation, ReorderingStatistics stats) =
+			(int[] permArray, ReorderingStatistics stats) =
 				provider.Reordering.AmdSymmetric(dok.NumColumns, rowIndices, colOffsets);
-			return (permutation, false, stats);
+			var permutation = Permutation.CreateWithInversePermutation(permArray); // AMD returns the inverse permutation array
+			return (permutation, stats);
 		}
 	}
 }

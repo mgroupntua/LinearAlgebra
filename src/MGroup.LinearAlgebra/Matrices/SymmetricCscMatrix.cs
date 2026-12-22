@@ -8,6 +8,7 @@ namespace MGroup.LinearAlgebra.Matrices
 	using MGroup.LinearAlgebra.Implementations;
 	using MGroup.LinearAlgebra.Matrices.Builders;
 	using MGroup.LinearAlgebra.Reduction;
+	using MGroup.LinearAlgebra.Reordering;
 	using MGroup.LinearAlgebra.Vectors;
 
 	/// <summary>
@@ -248,6 +249,23 @@ namespace MGroup.LinearAlgebra.Matrices
 			var result = Vector.CreateZero(NumRows);
 			CsrMultiplications.SymmetricCsrTimesVector(NumRows, values, colOffsets, rowIndices, vector.RawData, result.RawData);
 			return result;
+		}
+
+		public SymmetricCscMatrix PermuteRowsAndCols(Permutation permutation)
+		{
+			Preconditions.CheckRowAndColumnPermutation(this, permutation);
+
+			int n = NumColumns;
+			int nnz = NumNonZerosUpper;
+			var valuesB = new double[nnz];
+			var rowIndicesB = new int[nnz];
+			var colOffsetsB = new int[n + 1];
+
+			int[] forwardPermutation = permutation.PermutationArrayLazy;
+			Permutations.PermuteSymmetricCsc(n, values, rowIndices, colOffsets,
+				forwardPermutation, valuesB, rowIndicesB, colOffsetsB, sort: true);
+
+			return SymmetricCscMatrix.CreateFromArrays(n, valuesB, rowIndicesB, colOffsetsB, false);
 		}
 
 		public override double Reduce(double identityValue, ProcessEntry processEntry, ProcessZeros processZeros, Finalize finalize)

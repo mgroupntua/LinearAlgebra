@@ -1,5 +1,7 @@
 namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 {
+	using System.Diagnostics;
+
 	using MGroup.LinearAlgebra.Vectors;
 
 	/// <summary>
@@ -28,6 +30,7 @@ namespace MGroup.LinearAlgebra.Iterative.Stationary.CSR
 
 		public override void Execute(Vector rhs, Vector solution)
 		{
+			Debug.Assert((matrix is not null) && (diagonalOffsets is not null));
 			provider.CsrSorForward(matrix.NumRows, matrix.RawValues, matrix.RawRowOffsets, matrix.RawColIndices,
 				diagonalOffsets, rhs.RawData, solution.RawData, relaxationFactor);
 			provider.CsrSorBack(matrix.NumRows, matrix.RawValues, matrix.RawRowOffsets, matrix.RawColIndices,

@@ -63,7 +63,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             Assert.True(skyline.Equals(full));
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
         private static void TestGetColumn()
 		{
             var matrix = SkylineMatrix.CreateFromArrays(SparsePosDef10by10.Order,
@@ -76,7 +76,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
             }
         }
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestGetRow()
         {
             var matrix = SkylineMatrix.CreateFromArrays(SparsePosDef10by10.Order,

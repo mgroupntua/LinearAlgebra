@@ -1,12 +1,16 @@
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
+
 using MGroup.LinearAlgebra.Commons;
 using MGroup.LinearAlgebra.Exceptions;
 using MGroup.LinearAlgebra.Implementations;
 using MGroup.LinearAlgebra.Matrices;
+using MGroup.LinearAlgebra.Serialization;
 using MGroup.LinearAlgebra.Tests.TestData;
 using MGroup.LinearAlgebra.Tests.Utilities;
 using MGroup.LinearAlgebra.Vectors;
+
 using Xunit;
 
 namespace MGroup.LinearAlgebra.Tests.Matrices
@@ -40,7 +44,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 			comparer.AssertEqual(zero, matrix);
 		}
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestGetColumn()
 		{
 			var matrix = SymmetricMatrix.CreateFromArray(SymmPosDef10by10.Matrix);
@@ -52,7 +56,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 			}
 		}
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestGetRow()
 		{
 			var matrix = SymmetricMatrix.CreateFromArray(SymmPosDef10by10.Matrix);
@@ -104,17 +108,17 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 			});
 		}
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		private static void TestSerialization()
 		{
 			var originalMatrix = SymmetricMatrix.CreateFromArray(SymmPosDef10by10.Matrix);
-			var formatter = new BinaryFormatter();
 			using (var stream = new MemoryStream())
 			{
-				formatter.Serialize(stream, originalMatrix);
+				BinaryObjectSerializer.Serialize(stream, originalMatrix);
 				stream.Seek(0, SeekOrigin.Begin);
-				var deserializedMatrix = (SymmetricMatrix)formatter.Deserialize(stream);
+				var deserializedMatrix = (SymmetricMatrix)BinaryObjectSerializer.Deserialize(stream);
 
+				Assert.NotNull(deserializedMatrix);
 				Assert.True(originalMatrix.Equals(deserializedMatrix));
 			}
 		}

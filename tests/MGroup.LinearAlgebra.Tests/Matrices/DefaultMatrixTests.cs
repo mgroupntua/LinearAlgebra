@@ -1,13 +1,17 @@
 using System;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.Json;
+
 using MGroup.LinearAlgebra.Commons;
 using MGroup.LinearAlgebra.Exceptions;
 using MGroup.LinearAlgebra.Matrices;
+using MGroup.LinearAlgebra.Serialization;
 using MGroup.LinearAlgebra.Tests.Mocking;
 using MGroup.LinearAlgebra.Tests.TestData;
 using MGroup.LinearAlgebra.Tests.Utilities;
 using MGroup.LinearAlgebra.Vectors;
+
 using Xunit;
 
 namespace MGroup.LinearAlgebra.Tests.Matrices
@@ -163,7 +167,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 		}
 
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		internal static void TestGetColumn()
 		{
 			var matrix = new MockDefaultMatrix(RectangularFullRank10by5.Matrix);
@@ -175,7 +179,7 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 			}
 		}
 
-		[SkippableFact(typeof(PerformanceBottleneckException))]
+		[Fact(SkipExceptions = new[] { typeof(PerformanceBottleneckException) })]
 		internal static void TestGetRow()
 		{
 			var matrix = new MockDefaultMatrix(RectangularFullRank10by5.Matrix);
@@ -349,13 +353,13 @@ namespace MGroup.LinearAlgebra.Tests.Matrices
 		internal static void TestSerialization()
 		{
 			var originalMatrix = new MockDefaultMatrix(RectangularFullRank10by5.Matrix);
-			var formatter = new BinaryFormatter();
 			using (var stream = new MemoryStream())
 			{
-				formatter.Serialize(stream, originalMatrix);
+				BinaryObjectSerializer.Serialize(stream, originalMatrix);
 				stream.Seek(0, SeekOrigin.Begin);
-				var deserializedMatrix = (MockDefaultMatrix)formatter.Deserialize(stream);
+				var deserializedMatrix = (MockDefaultMatrix)BinaryObjectSerializer.Deserialize(stream);
 
+				Assert.NotNull(deserializedMatrix);
 				Assert.True(originalMatrix.Equals(deserializedMatrix));
 			}
 		}

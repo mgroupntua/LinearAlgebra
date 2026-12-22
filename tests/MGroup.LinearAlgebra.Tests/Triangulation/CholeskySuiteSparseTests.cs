@@ -17,10 +17,10 @@ namespace MGroup.LinearAlgebra.Tests.Triangulation
 	{
 		private static readonly MatrixComparer comparer = new MatrixComparer(1E-12);
 
-		[SkippableFact]
+		[Fact]
 		private static void TestRowAddition()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			Matrix original = Matrix.CreateFromArray(SparsePosDef10by10.Matrix);
 			Vector rhs = Vector.CreateFromArray(SparsePosDef10by10.Rhs);
@@ -54,10 +54,10 @@ namespace MGroup.LinearAlgebra.Tests.Triangulation
 		}
 
 		// will probably not work since the matrix will not always be positive definite
-		//[SkippableFact]
+		//[Fact]
 		private static void TestRowAdditionReverse()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			Matrix original = Matrix.CreateFromArray(SparsePosDef10by10.Matrix);
 			Vector rhs = Vector.CreateFromArray(SparsePosDef10by10.Rhs);
@@ -84,10 +84,10 @@ namespace MGroup.LinearAlgebra.Tests.Triangulation
 			}
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestRowDeletion()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			Matrix original = Matrix.CreateFromArray(SparsePosDef10by10.Matrix);
 			Vector rhs = Vector.CreateFromArray(SparsePosDef10by10.Rhs);
@@ -123,10 +123,10 @@ namespace MGroup.LinearAlgebra.Tests.Triangulation
 			}
 		}
 
-		[SkippableFact]
+		[Fact]
 		private static void TestSystemSolutionSteps()
 		{
-			Skip.IfNot(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
+			Assert.SkipUnless(TestSettings.LibsToTest.Win64SuiteSparse, TestSettings.SkipMessage);
 
 			int order = SparsePosDef10by10.Order;
 
